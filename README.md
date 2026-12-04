@@ -22,6 +22,8 @@ python3.11 -m venv .venv
 .venv/bin/python -m yardstick run --refresh     # downloads prices + FRED DTB3 into data/cache/
 ```
 
+If `python -m yardstick` reports `No module named yardstick`, macOS has marked the editable install's `.pth` file hidden, and Python 3.11 skips hidden `.pth` files. Prefix the command with `PYTHONPATH=src`. The tests do not need this, because pytest adds `src` itself.
+
 Outputs go to `results/`: `report.md`, `summary.json`, and `daily_returns.csv` (not committed). Run without `--refresh` to reuse the cache.
 
 To dry-run without network, use `yardstick run --synthetic`.
