@@ -193,4 +193,68 @@ Known limits, independent of the result:
 
 ## 9. Frozen-run results
 
-Not recorded in this commit. The backtest is run once after the rules and this section are committed. The numbers are appended in a later commit. `PRIMARY` is not edited to improve them.
+The rules above were committed before this run. One data bug was fixed after a first execution and before these numbers were accepted: FRED's file uses the column `observation_date`, so the reader dropped every bill yield and cash earned zero from 1998 until BIL listed in 2007. That is a failure to implement the cash rule, not a change to `PRIMARY`. The parser now keeps that column, carries the last yield onto sessions FRED skips, and has a unit test. The figures below are the corrected run. Cache files are local Yahoo and FRED snapshots and are not in git. `algorithms/codms/results/summary.json` is the machine-readable copy.
+
+Sample: prices from 1998-12-22, first primary session 1999-12-23, last session 2026-12-04. 6,778 decision sessions, 26.9 years. Source: Yahoo chart adjusted closes, with the adjustment factor applied to the open. Cash is BIL from 2007-05-30 and lagged DGS3MO before that. Costs are on.
+
+### Primary book against the benchmarks
+
+| Book | CAGR | Volatility | Sharpe | Sharpe SE | Max drawdown | Longest underwater | Ending wealth | Equity weight | One-way turnover / year |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Primary CODMS | 5.8% | 14.8% | 0.33 | 0.20 | −35.9% | 1,369 sessions (5.4 years) | 4.51× | 82.1% | 9.6 |
+| SPY | 8.1% | 19.3% | 0.40 | 0.20 | −55.2% | 1,656 sessions (6.6 years) | 8.08× | 100% | — |
+| Full-sample matched SPY/cash | 7.2% | 15.8% | 0.40 | 0.20 | −47.2% | 1,512 sessions (6.0 years) | 6.55× | 82.1% | — |
+| Expanding matched SPY/cash | 6.7% | 14.5% | 0.39 | 0.20 | −44.1% | 1,528 sessions | 5.72× | prior average | — |
+
+The joint hypothesis **passes on its own point-estimate rule**. The drawdown is shallower (−35.9% versus −47.2% for the matched blend, and versus −55.2% for SPY). The Sharpe gap versus the matched blend is 0.07, inside the 0.20 tolerance.
+
+That pass is a weak result, and it should be read that way.
+
+- A constant mix of SPY and cash has the **same excess Sharpe as SPY**. Excess mean and excess volatility both scale by the weight. The identical 0.40 Sharpes are that identity, not a bug. The Sharpe leg of the test is the comparison with SPY. The drawdown leg is the part a constant mix can change.
+- The block bootstrap of the Sharpe difference (strategy minus matched blend, 21-session blocks, 800 draws) has a 5th–95th percentile range of **−0.33 to +0.20**, with a mean of −0.07. The range includes zero and also includes gaps worse than the 0.20 tolerance. The point estimate clears a pre-set bar. It does not show that the Sharpe is reliably close to the benchmark.
+- The probabilistic Sharpe that the true daily Sharpe exceeds zero is 0.95, with skew −0.55 and kurtosis 6.1. The IID standard error is 0.20. A 0.33 Sharpe over 27 years is about 1.6 standard errors from zero. Positive, and not precisely measured. N for the shipped spec is 1.
+- Ending wealth is 4.51× versus 8.08× for SPY and 6.55× for the matched blend. The book made less money. Average equity weight was 82%, so part of the gap to SPY is simply cash. The gap to the matched blend is the part that is not explained by average cash.
+- Cost drag is about 0.39% a year (average daily cost 1.53 bps × 252). Turnover is not the whole story. The larger give-up is the path: which sectors were held, and when the book was in cash during a rising market.
+
+Forward kill levels implied by this path, not refit: stop if the forward max drawdown exceeds 1.5 × 35.9% = **53.9%**. The other two stops are unchanged (trail SPY by more than 15 percentage points over 12 months and be negative; or let implementation shortfall exceed the gross edge).
+
+### Ablations, reported and not promoted
+
+| Variant | CAGR | Sharpe | Max drawdown | Equity weight | Turnover / year |
+|---|---:|---:|---:|---:|---:|
+| A1, no vol scale | 5.2% | 0.28 | −46.1% | 88.8% | 10.8 |
+| A2, no buffer | 6.0% | 0.34 | −37.0% | 82.1% | 12.1 |
+| A3, monthly 10-month | 7.2% | 0.39 | −33.0% | 83.7% | 3.6 |
+| A4, placebo rank | 4.2% | 0.24 | −36.5% | 82.4% | 25.1 |
+| A5, month-end only | 6.7% | 0.37 | −35.3% | 82.4% | 3.2 |
+| Bottom rank | 5.4% | 0.34 | −40.3% | 82.4% | 20.5 |
+
+A3 starts on 1999-11-01 because its lookback is 210 sessions, and A5 starts on 2000-01-03 because it waits for the first month-end. The other rows share the primary window.
+
+What these say, without changing the spec:
+
+- Removing the vol scale (A1) made the drawdown worse (−46.1%) and the Sharpe worse (0.28). On this path the scale-down did the job it was given. It would have stayed in the spec if the ablation had gone the other way.
+- The 2-point buffer (versus A2) costs a little Sharpe and saves a little drawdown and some turnover. It is a no-trade band, not an edge.
+- The placebo rank is worse (Sharpe 0.24, CAGR 4.2%, turnover 25). Random ranking inside the same eligible set is not as good as ranking by 12-1.
+- The bottom rank is close on Sharpe (0.34 versus 0.33) with a worse drawdown (−40.3%) and twice the turnover. **Inside the set of names that already pass the trend and the positive-momentum gates, picking the top two is a weak separator.** The economic content of the book is the absolute gate and the cash residual, not a claim of precise cross-sectional skill. That is the result an opponent should press, and it is accepted here.
+- A5, the same rules checked only at month-end, beat the daily book on this path (Sharpe 0.37, CAGR 6.7%, drawdown −35.3%, turnover 3.2). A3 was better still. The intra-month risk exit did not earn its keep in this sample. Promoting A5 or A3 after seeing that would be the selection the lock exists to prevent. The daily book remains the primary spec because "daily swing" was defined as a daily check before the run, not because the run crowned it.
+
+The seven Sharpes have a cross-sectional standard deviation of about 0.05. Plugging that into the expected-maximum formula with N=7 produces a haircut of about 0.07. That number is **not** a serious deflator: these seven books hold related positions, so their dispersion understates the penalty a real search over unrelated rules would face. The pre-registered trial count stays N=1. A reader who wants to treat the table as a search should use N=7 and should not use 0.05 as if the trials were independent noise.
+
+### Stress windows named in the dossier
+
+Totals are cumulative inside the window. Drawdowns are measured inside the window, so they can be deeper than the window's total return.
+
+| Window | Strategy total | SPY total | Strategy max DD | SPY max DD | Average equity weight |
+|---|---:|---:|---:|---:|---:|
+| Dot-com, 2000-03-01 to 2002-10-31 | −29.4% | −33.4% | −33.1% | −47.5% | 60% |
+| GFC, 2007-10-01 to 2009-03-31 | −26.1% | −46.0% | −29.8% | −55.2% | 44% |
+| Covid, 2020-02-01 to 2020-03-31 | −14.0% | −19.4% | −19.3% | −33.7% | 60% |
+| Calendar 2022 | +13.1% | −18.2% | −13.4% | −24.5% | 66% |
+| 2026 through 2026-12-04 | +22.5% | +7.6% | −13.3% | −11.5% | 99% |
+
+The cash overlay did its visible work in the GFC, when equity weight fell to about 44% and the book lost 26% instead of 46%. In the dot-com window the help was small: −29% versus −33%, with equity weight still near 60%. The covid month was too fast for a 200-session gate; the book still lost 14%. Calendar 2022 and 2026-to-date are favorable to the sector book and carry a noticeable share of the full-sample gap versus a worse alternative. In 2026 the book was about 99% invested. Its intra-year drawdown (−13.3%) was slightly worse than SPY's (−11.5%), and it finished well ahead. That does not conflict with the Ken French UMD crash of 2026: UMD is long-short, and this book does not hold the short leg. The slow gate did not flee that episode. A fast panic rule was not added after seeing this.
+
+### Verdict
+
+CODMS is a drawdown-control hypothesis that, on this Yahoo path, cut the worst loss relative to a fair SPY/cash blend and gave up return and a statistically noisy amount of Sharpe to do it. It did not beat the matched blend on wealth. The rank inside the eligible set is weak. The monthly cousins look better and stay cousins. The result is consistent with H3's own failure modes: one or two crises do a lot of the drawdown work, and the Sharpe difference is inside noise. It is not a reason to trade the account, and it is not a reason to go search for a higher Sharpe.

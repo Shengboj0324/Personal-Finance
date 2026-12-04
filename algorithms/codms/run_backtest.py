@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,7 @@ from algorithms.codms.data import load_panel
 from algorithms.codms.engine import RunResult, run
 from algorithms.codms.metrics import (
     block_bootstrap_diff,
+    max_drawdown,
     probabilistic_sharpe,
     sharpe_standard_error,
     summarize,
@@ -52,6 +54,7 @@ def main() -> None:
     matched = _blend(primary, mode="full")
     payload["comparison"] = _comparison(primary, matched)
     payload["hypothesis"] = _hypothesis(payload)
+    payload["stress_windows"] = _stress_windows(primary)
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     RESULTS.write_text(json.dumps(payload, indent=2, sort_keys=True))
     _print(payload)
@@ -149,9 +152,50 @@ def _hypothesis(payload: dict[str, object]) -> dict[str, object]:
         "note": (
             "The full-sample matched weight is an evaluation control. It uses the "
             "average equity weight over the whole test, so it is not a tradable signal. "
-            "The expanding blend is the tradable version of the same idea."
+            "A constant mix of SPY and cash has the same excess Sharpe as SPY, because "
+            "both the excess mean and the excess volatility scale by that weight. "
+            "The Sharpe leg of this test is therefore the comparison with SPY. "
+            "The drawdown leg is the comparison that the mix can change. "
+            "The expanding blend is the tradable version of the same idea, and its "
+            "weight is not constant, so its Sharpe can differ."
         ),
     }
+
+
+def _stress_windows(result: RunResult) -> list[dict[str, object]]:
+    """Crisis windows named in the dossier before this backtest existed.
+
+    They are a report of one path. They are not a set of trials to maximize.
+    """
+
+    windows = (
+        ("dotcom", date(2000, 3, 1), date(2002, 10, 31)),
+        ("gfc", date(2007, 10, 1), date(2009, 3, 31)),
+        ("covid", date(2020, 2, 1), date(2020, 3, 31)),
+        ("year_2022", date(2022, 1, 1), date(2022, 12, 31)),
+        ("year_2026", date(2026, 1, 1), date(2026, 12, 31)),
+    )
+    rows: list[dict[str, object]] = []
+    for name, start, end in windows:
+        mask = np.array([(start <= day <= end) for day in result.dates])
+        if int(mask.sum()) < 5:
+            continue
+        strategy = result.returns[mask]
+        spy = result.spy_returns[mask]
+        rows.append(
+            {
+                "name": name,
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                "sessions": int(mask.sum()),
+                "strategy_total": float(np.prod(1.0 + strategy) - 1.0),
+                "spy_total": float(np.prod(1.0 + spy) - 1.0),
+                "strategy_max_drawdown": max_drawdown(np.cumprod(1.0 + strategy))[0],
+                "spy_max_drawdown": max_drawdown(np.cumprod(1.0 + spy))[0],
+                "average_equity_weight": float(np.mean(result.equity_weight[mask])),
+            }
+        )
+    return rows
 
 
 def _print(payload: dict[str, object]) -> None:
@@ -173,6 +217,13 @@ def _print(payload: dict[str, object]) -> None:
             f"{_pct(stats['max_drawdown']):>8}"
         )
     print("hypothesis", json.dumps(payload["hypothesis"]))
+    print("-- stress windows")
+    for row in payload["stress_windows"]:
+        print(
+            f"{row['name']:<12} strat {_pct(row['strategy_total']):>8} "
+            f"spy {_pct(row['spy_total']):>8} "
+            f"eq {_pct(row['average_equity_weight']):>8}"
+        )
     print("wrote", RESULTS)
 
 

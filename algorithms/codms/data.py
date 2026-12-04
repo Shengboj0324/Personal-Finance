@@ -112,16 +112,20 @@ def _cash_index(
     used_bil = False
     used_bill = False
     last_yield = 0.0
+    yield_dates = sorted(yields.items())
+    yield_cursor = 0
     for i in range(1, len(master)):
         day = master[i]
         prev = master[i - 1]
+        while yield_cursor < len(yield_dates) and yield_dates[yield_cursor][0] <= prev:
+            last_yield = yield_dates[yield_cursor][1]
+            yield_cursor += 1
         if day >= BIL_START and day in bil and prev in bil and bil[prev][1] > 0:
             ret = bil[day][1] / bil[prev][1] - 1.0
             used_bil = True
         else:
-            # Yield known before today's session. A missing print keeps the last yield.
-            if prev in yields:
-                last_yield = yields[prev]
+            # Latest bill yield dated on or before the prior session. FRED
+            # skips sessions, so an exact date match would drop the series.
             if last_yield > 0:
                 used_bill = True
             ret = (1.0 + last_yield) ** (1.0 / 252) - 1.0
@@ -219,11 +223,12 @@ def _read_yields(path: Path) -> dict[date, float]:
     out: dict[date, float] = {}
     for row in csv.DictReader(path.read_text().splitlines()):
         raw = row.get("DGS3MO") or row.get("TB3MS")
-        if not raw or raw in {".", "ND"}:
+        stamp = row.get("observation_date") or row.get("DATE") or row.get("date")
+        if not raw or raw.strip() in {".", "ND", ""} or not stamp:
             continue
         try:
-            out[date.fromisoformat(row["DATE"][:10])] = float(raw) / 100.0
-        except (TypeError, ValueError, KeyError):
+            out[date.fromisoformat(stamp[:10])] = float(raw) / 100.0
+        except (TypeError, ValueError):
             continue
     return out
 

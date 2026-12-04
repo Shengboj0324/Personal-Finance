@@ -278,6 +278,27 @@ def test_month_end_book_does_not_trade_every_session():
     assert trade_days >= 1
 
 
+def test_fred_observation_date_column_is_a_yield(tmp_path):
+    from algorithms.codms.data import _read_yields
+
+    path = tmp_path / "DGS3MO.csv"
+    path.write_text("observation_date,DGS3MO\n2000-01-03,5.48\n2000-01-04,\n")
+    yields = _read_yields(path)
+    assert yields[date(2000, 1, 3)] == pytest.approx(0.0548)
+    assert date(2000, 1, 4) not in yields
+
+
+def test_cash_earns_the_lagged_bill_before_bil():
+    from algorithms.codms.data import _cash_index
+
+    days = [date(2000, 1, 3), date(2000, 1, 4), date(2000, 1, 5)]
+    index, source = _cash_index(days, {}, {date(2000, 1, 3): 0.05})
+    daily = (1.05) ** (1.0 / 252) - 1.0
+    assert index[1] == pytest.approx(1.0 + daily)
+    assert index[2] == pytest.approx((1.0 + daily) ** 2)
+    assert "DGS3MO" in source
+
+
 def test_inference_helpers_move_in_the_right_direction():
     assert sharpe_standard_error(0.5, 10) == pytest.approx(math.sqrt(1.125 / 10))
     assert expected_max_sharpe(1.0, 1) == 0.0
