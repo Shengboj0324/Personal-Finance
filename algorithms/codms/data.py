@@ -253,3 +253,94 @@ def _get(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()
+
+
+def load_ranges(panel: Panel) -> tuple[np.ndarray, np.ndarray, dict[str, str]]:
+    """Adjusted highs and lows on ``panel.dates``.
+
+    Open and close stay on the benchmark panel so a second download cannot
+    change the return series. A missing range is set equal to that close,
+    which makes the Garman-Klass variance zero for the carried session.
+    """
+
+    high = np.full(panel.close.shape, np.nan)
+    low = np.full(panel.close.shape, np.nan)
+    sources: dict[str, str] = {}
+    for j, ticker in enumerate(panel.tickers):
+        series, sources[ticker] = _load_range(ticker)
+        for i, day in enumerate(panel.dates):
+            if day in series:
+                high[i, j], low[i, j] = series[day]
+        missing = ~np.isfinite(high[:, j]) | ~np.isfinite(low[:, j])
+        high[missing, j] = panel.close[missing, j]
+        low[missing, j] = panel.close[missing, j]
+        finite = np.isfinite(panel.close[:, j]) & np.isfinite(panel.open[:, j])
+        high[finite, j] = np.maximum(high[finite, j], np.maximum(panel.open[finite, j], panel.close[finite, j]))
+        low[finite, j] = np.minimum(low[finite, j], np.minimum(panel.open[finite, j], panel.close[finite, j]))
+    return high, low, sources
+
+
+def _load_range(ticker: str) -> tuple[dict[date, tuple[float, float]], str]:
+    path = CACHE / f"{ticker}_range.csv"
+    meta = CACHE / f"{ticker}_range.meta.json"
+    if path.exists() and meta.exists():
+        return _read_range(path), json.loads(meta.read_text())["source"]
+    try:
+        series = _yahoo_range(ticker)
+        source = "yahoo chart v8 high and low, adjusted by the same close factor"
+    except (DataError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        series = {}
+        source = "range unavailable; Garman-Klass falls back to a flat bar"
+    _write_range(path, series)
+    meta.write_text(json.dumps({"source": source, "rows": len(series)}))
+    return series, source
+
+
+def _yahoo_range(ticker: str) -> dict[date, tuple[float, float]]:
+    period2 = int(datetime.now(timezone.utc).timestamp()) + 86400
+    url = (
+        YAHOO.format(ticker=ticker)
+        + f"?period1={PERIOD1}&period2={period2}&interval=1d&includeAdjustedClose=true"
+    )
+    payload = json.loads(_get(url))
+    result = payload.get("chart", {}).get("result")
+    if not result:
+        raise DataError(f"yahoo returned no range for {ticker}")
+    block = result[0]
+    quote = block["indicators"]["quote"][0]
+    adj = block["indicators"].get("adjclose", [{}])[0].get("adjclose")
+    stamps = block.get("timestamp") or []
+    if not adj:
+        raise DataError(f"yahoo adjusted close missing for {ticker} range")
+    series: dict[date, tuple[float, float]] = {}
+    for i, stamp in enumerate(stamps):
+        raw_close = quote["close"][i]
+        raw_high = quote["high"][i]
+        raw_low = quote["low"][i]
+        adj_close = adj[i]
+        if None in (raw_close, raw_high, raw_low, adj_close) or raw_close == 0:
+            continue
+        if raw_high < raw_low or raw_high <= 0 or raw_low <= 0:
+            continue
+        factor = adj_close / raw_close
+        day = datetime.fromtimestamp(stamp, timezone.utc).date()
+        series[day] = (raw_high * factor, raw_low * factor)
+    if len(series) < 300:
+        raise DataError(f"yahoo range for {ticker} is too short")
+    return series
+
+
+def _read_range(path: Path) -> dict[date, tuple[float, float]]:
+    series: dict[date, tuple[float, float]] = {}
+    for row in csv.DictReader(path.read_text().splitlines()):
+        series[date.fromisoformat(row["date"])] = (float(row["high"]), float(row["low"]))
+    return series
+
+
+def _write_range(path: Path, series: dict[date, tuple[float, float]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["date", "high", "low"])
+        for day in sorted(series):
+            writer.writerow([day.isoformat(), f"{series[day][0]:.8f}", f"{series[day][1]:.8f}"])
