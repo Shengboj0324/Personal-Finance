@@ -41,6 +41,25 @@ To dry-run without network, use `yardstick run --synthetic`.
 | `PRIMARY` frozen; ablations reported but never substituted | `config.PRIMARY_FINGERPRINT`; `test_primary_is_frozen` |
 | Required metrics and a block-bootstrap range on the Sharpe gap | `metrics.py`, `bootstrap.py`, `evaluate.py` |
 
+## Tests (38)
+
+| File | What it checks |
+|---|---|
+| `tests/test_yardstick.py` | Unit tests: no look-ahead, fill timing, costs, cash switch-over, constraints, the frozen rule, matched blend, bootstrap, candidate constraints. |
+| `tests/test_crosscheck.py` | Independent implementations, each of which agrees to about 1e-10. See the cross-checks below. |
+| `tests/test_pinned.py` | Regression pins. A synthetic run is pinned (always checked). The real-data run is pinned in `tests/pinned/real_data.json`, checked only when the local cache has the same data hash (`1a5a4b1a9145c9bf`). Regenerate pins on purpose with `tests/pinned/regenerate.py`. |
+| `tests/test_data_crosscheck.py` | Yahoo data against FRED, from the local cache. SPY price return tracks the S&P 500 index within 0.6% a year, the dividend adjustment adds 0.8–3% a year, and BIL tracks the average 3-month T-bill yield within 0.8% a year. Set `YARDSTICK_NETWORK=1` to fetch FRED `SP500`. |
+
+Cross-checks in `tests/test_crosscheck.py`:
+
+- The engine against a separate share-and-dollar simulator. Mutation checks confirmed it catches a 1 bp cost change and a same-day fill.
+- Ledoit-Wolf against scikit-learn.
+- The HAR fit against statsmodels OLS.
+- Garman-Klass against a hand calculation.
+- The size and power of the Engle-Granger test.
+- The metrics against plain pandas formulas.
+- The bootstrap's block length.
+
 ## Candidate algorithms (`src/yardstick/candidates/`)
 
 Each candidate is judged against its own matched blend (the same bar as PRIMARY) and against PRIMARY on common dates.

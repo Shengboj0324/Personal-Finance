@@ -1,0 +1,980 @@
+{
+ "ablations": [
+  {
+   "bootstrap": {
+    "drawdown_gap": {
+     "p25": -0.024799640635693038,
+     "p5": -0.17153212129465806,
+     "p50": 0.051373447576007925,
+     "p75": 0.12744570373808306,
+     "p95": 0.24399153872093443
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.685,
+    "prob_sharpe_gap_above_0": 0.725,
+    "prob_sharpe_gap_above_minus_0.20": 0.87,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.030702146784716035,
+     "p5": -0.4092885552287364,
+     "p50": 0.2041413425189038,
+     "p75": 0.5114489064977586,
+     "p95": 0.8905624817631924
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.7311887508706515,
+    "cagr": -0.020333447854332665,
+    "cost_drag_per_year": 4.594479002112416e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.18318665641527832,
+    "max_drawdown": -0.4433107560292544,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.11486197505281041,
+    "volatility": 0.15544903192679976,
+    "years": 6.93
+   },
+   "name": "A1_no_trend_filter",
+   "strategy": {
+    "avg_equity_weight": 0.731765974150401,
+    "cagr": 0.018325843949048126,
+    "cost_drag_per_year": 0.001508404495342192,
+    "drawdown_episode": {
+     "peak": "2001-08-09",
+     "recovered": "2003-11-10",
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.06169521740809171,
+    "max_drawdown": -0.3328494723505169,
+    "start": "2000-12-21",
+    "trades_per_year": 17.598168288494563,
+    "turnover_one_way_per_year": 3.77101123835548,
+    "volatility": 0.14845951450084854,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.11046128367873753,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.24488187382337,
+    "sharpe_within_0.20": true
+   }
+  },
+  {
+   "bootstrap": {
+    "drawdown_gap": {
+     "p25": 0.06788747654971844,
+     "p5": -0.024652711460373476,
+     "p50": 0.15596481767405485,
+     "p75": 0.22620246473280772,
+     "p95": 0.3368153987443847
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.9,
+    "prob_sharpe_gap_above_0": 0.93,
+    "prob_sharpe_gap_above_minus_0.20": 0.985,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": 0.2505303122546466,
+     "p5": -0.053855616707186284,
+     "p50": 0.5483004552001007,
+     "p75": 0.7691337259320717,
+     "p95": 1.0782626626934864
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.759469192461973,
+    "cagr": -0.022474080658796303,
+    "cost_drag_per_year": 4.502252791431428e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.18400850171910807,
+    "max_drawdown": -0.4576373018223987,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.11255631978578572,
+    "volatility": 0.16146729098616888,
+    "years": 6.93
+   },
+   "name": "A2_no_absolute_momentum",
+   "strategy": {
+    "avg_equity_weight": 0.76001764473696,
+    "cagr": 0.05851629183189089,
+    "cost_drag_per_year": 0.0022232048469767634,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2007-01-25"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.31731684538484306,
+    "max_drawdown": -0.26000290310047036,
+    "start": "2000-12-21",
+    "trades_per_year": 23.368059530623928,
+    "turnover_one_way_per_year": 5.5580121174419075,
+    "volatility": 0.15304259389274272,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.19763439872192834,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.5013253471039512,
+    "sharpe_within_0.20": true
+   }
+  },
+  {
+   "bootstrap": {
+    "drawdown_gap": {
+     "p25": 0.03109913955218288,
+     "p5": -0.05796150600981089,
+     "p50": 0.10687686717564387,
+     "p75": 0.19314045192318596,
+     "p95": 0.29958173490735496
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.85,
+    "prob_sharpe_gap_above_0": 0.91,
+    "prob_sharpe_gap_above_minus_0.20": 0.97,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": 0.2340024844577372,
+     "p5": -0.06976508931454736,
+     "p50": 0.5454832061085741,
+     "p75": 0.7725888893490269,
+     "p95": 1.0609851117338596
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.6053901416039373,
+    "cagr": -0.01131712836825527,
+    "cost_drag_per_year": 4.757849043145863e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.17959707081045173,
+    "max_drawdown": -0.3758279693699119,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.11894622607864659,
+    "volatility": 0.12868611793109025,
+    "years": 6.93
+   },
+   "name": "A3_no_hysteresis",
+   "strategy": {
+    "avg_equity_weight": 0.6060222023155568,
+    "cagr": 0.05261943782592082,
+    "cost_drag_per_year": 0.004608195125358069,
+    "drawdown_episode": {
+     "peak": "2003-11-11",
+     "recovered": "2005-02-01",
+     "trough": "2004-07-22"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.29980211336003193,
+    "max_drawdown": -0.19099548873527838,
+    "start": "2000-12-21",
+    "trades_per_year": 43.41843159702347,
+    "turnover_one_way_per_year": 11.520487813395171,
+    "volatility": 0.13444201639010783,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.18483248063463353,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.47939918417048366,
+    "sharpe_within_0.20": true
+   }
+  },
+  {
+   "bootstrap": {
+    "drawdown_gap": {
+     "p25": -0.003152381625583678,
+     "p5": -0.09292173378613065,
+     "p50": 0.07049960454935539,
+     "p75": 0.1454941373281381,
+     "p95": 0.2549128093787326
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.735,
+    "prob_sharpe_gap_above_0": 0.86,
+    "prob_sharpe_gap_above_minus_0.20": 0.955,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": 0.1600056580431218,
+     "p5": -0.1812284929021874,
+     "p50": 0.43166969418782253,
+     "p75": 0.7153648448242165,
+     "p95": 0.992128763183367
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.5085191486712022,
+    "cagr": -0.004942959666075608,
+    "cost_drag_per_year": 4.610658675547945e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.1769053243571267,
+    "max_drawdown": -0.31949888128417336,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.11526646688869861,
+    "volatility": 0.10808490625726497,
+    "years": 6.93
+   },
+   "name": "A4_top5",
+   "strategy": {
+    "avg_equity_weight": 0.5091246051102147,
+    "cagr": 0.04069475572174719,
+    "cost_drag_per_year": 0.001876626509513388,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2006-06-29"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.22942350189652094,
+    "max_drawdown": -0.1893493541263208,
+    "start": "2000-12-21",
+    "trades_per_year": 38.65827132226674,
+    "turnover_one_way_per_year": 4.69156627378347,
+    "volatility": 0.11594088406503011,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.13014952715785255,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.40632882625364763,
+    "sharpe_within_0.20": true
+   }
+  },
+  {
+   "bootstrap": {
+    "drawdown_gap": {
+     "p25": -0.020287998815545244,
+     "p5": -0.13722512701142245,
+     "p50": 0.06437078587193551,
+     "p75": 0.1457844002302245,
+     "p95": 0.2557454969846002
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.7,
+    "prob_sharpe_gap_above_0": 0.735,
+    "prob_sharpe_gap_above_minus_0.20": 0.88,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.025678033288094263,
+     "p5": -0.34838766519418235,
+     "p50": 0.2837759977152351,
+     "p75": 0.5182685209228242,
+     "p95": 0.8199061936669197
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.58856649712686,
+    "cagr": -0.01017440555937621,
+    "cost_drag_per_year": 4.7492712313181684e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.1791251163620768,
+    "max_drawdown": -0.3663243677129918,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.11873178078295421,
+    "volatility": 0.12510786524032871,
+    "years": 6.93
+   },
+   "name": "A5_faster_sma100_mom126",
+   "strategy": {
+    "avg_equity_weight": 0.5891977902376748,
+    "cagr": 0.019944479207562704,
+    "cost_drag_per_year": 0.004146306255246867,
+    "drawdown_episode": {
+     "peak": "2001-05-22",
+     "recovered": "2003-11-03",
+     "trough": "2003-06-13"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.0635587680387022,
+    "max_drawdown": -0.2505812207523561,
+    "start": "2000-12-21",
+    "trades_per_year": 46.30337721808815,
+    "turnover_one_way_per_year": 10.365765638117164,
+    "volatility": 0.13120565760935818,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.1157431469606357,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.242683884400779,
+    "sharpe_within_0.20": true
+   }
+  },
+  {
+   "bootstrap": {
+    "drawdown_gap": {
+     "p25": -0.11765634492723365,
+     "p5": -0.18653030217984767,
+     "p50": -0.06525153104260167,
+     "p75": -0.0353061253598711,
+     "p95": 0.009533466767093402
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.07,
+    "prob_sharpe_gap_above_0": 0.425,
+    "prob_sharpe_gap_above_minus_0.20": 0.6,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.3912828270904604,
+     "p5": -0.7626498380456,
+     "p50": -0.09654366797104243,
+     "p75": 0.1664223000403806,
+     "p95": 0.5680688115512172
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.1414121872220595,
+    "cagr": 0.014628057159298047,
+    "cost_drag_per_year": 1.9242432070959126e-05,
+    "drawdown_episode": {
+     "peak": "2001-05-23",
+     "recovered": "2004-03-31",
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.16725505601885512,
+    "max_drawdown": -0.0716497435024448,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.0481060801773978,
+    "volatility": 0.030051680665266686,
+    "years": 6.93
+   },
+   "name": "A6_spy_only_capped",
+   "strategy": {
+    "avg_equity_weight": 0.14160426324145042,
+    "cagr": 0.00044267195820224536,
+    "cost_drag_per_year": 0.0009933562456028527,
+    "drawdown_episode": {
+     "peak": "2005-01-12",
+     "recovered": null,
+     "trough": "2006-03-06"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.3473778074762885,
+    "max_drawdown": -0.1609151555407724,
+    "start": "2000-12-21",
+    "trades_per_year": 9.953062392673154,
+    "turnover_one_way_per_year": 2.4833906140071327,
+    "volatility": 0.05235608542415809,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": -0.08926541203832761,
+    "meets_preregistered_target": false,
+    "shallower_max_drawdown": false,
+    "sharpe_gap": -0.18012275145743337,
+    "sharpe_within_0.20": true
+   }
+  }
+ ],
+ "candidates": {
+  "C1_vol_overlay": {
+   "bootstrap_vs_blend": {
+    "drawdown_gap": {
+     "p25": -0.008710267214819933,
+     "p5": -0.0531651158393391,
+     "p50": 0.028093371036563286,
+     "p75": 0.062123489857773245,
+     "p95": 0.13206438041830323
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.725,
+    "prob_sharpe_gap_above_0": 0.745,
+    "prob_sharpe_gap_above_minus_0.20": 0.89,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.0041954937448770435,
+     "p5": -0.3761119301891641,
+     "p50": 0.21781826002245752,
+     "p75": 0.48272998183067545,
+     "p95": 0.9060672858999176
+    }
+   },
+   "bootstrap_vs_primary": {
+    "drawdown_gap": {
+     "p25": 0.03753093752713499,
+     "p5": 0.030304172018285842,
+     "p50": 0.044420365157694264,
+     "p75": 0.05581900144058308,
+     "p95": 0.07215899705691318
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 1.0,
+    "prob_sharpe_gap_above_0": 0.095,
+    "prob_sharpe_gap_above_minus_0.20": 1.0,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.037785522458213844,
+     "p5": -0.05754538972220711,
+     "p50": -0.02304919180407039,
+     "p75": -0.010675043371778312,
+     "p95": 0.0060581991423253045
+    }
+   },
+   "forecast_losses": {
+    "end": "2007-08-30",
+    "n": 1243,
+    "start": "2002-11-26",
+    "table": {
+     "ewma": {
+      "mse_vol_annualised": 0.009056,
+      "mz_intercept": 0.000127,
+      "mz_slope": -0.037441,
+      "qlike": 0.508547
+     },
+     "har": {
+      "mse_vol_annualised": 0.005808,
+      "mz_intercept": 0.000112,
+      "mz_slope": 0.065621,
+      "qlike": 0.42397
+     },
+     "naive": {
+      "mse_vol_annualised": 0.010714,
+      "mz_intercept": 0.000122,
+      "mz_slope": -0.01434,
+      "qlike": 2.327028
+     }
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.6054059862743835,
+    "cagr": 0.06315061723687698,
+    "cost_drag_per_year": 5.475834981799223e-05,
+    "drawdown_episode": {
+     "peak": "2006-02-13",
+     "recovered": "2007-05-16",
+     "trough": "2006-07-12"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.38129439579243013,
+    "max_drawdown": -0.22135292623273406,
+    "start": "2002-11-27",
+    "trades_per_year": 11.758648431214802,
+    "turnover_one_way_per_year": 0.13689587454498056,
+    "volatility": 0.13043385629338833,
+    "years": 4.93
+   },
+   "primary_same_dates": {
+    "avg_equity_weight": 0.7651299091602375,
+    "cagr": 0.11319444557937541,
+    "cost_drag_per_year": 0.002109579849602579,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2006-06-29"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.6406239352738148,
+    "max_drawdown": -0.19335847106758164,
+    "start": "2002-11-27",
+    "trades_per_year": 23.517296862429603,
+    "turnover_one_way_per_year": 5.273949624006447,
+    "volatility": 0.15488354798986612,
+    "years": 4.93
+   },
+   "strategy": {
+    "avg_equity_weight": 0.6047263149911418,
+    "cagr": 0.09219240074019153,
+    "cost_drag_per_year": 0.002035774652803282,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2006-06-29"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.6181868372119268,
+    "max_drawdown": -0.15582753354044732,
+    "start": "2002-11-27",
+    "trades_per_year": 43.79082864038616,
+    "turnover_one_way_per_year": 5.089436632008204,
+    "volatility": 0.12242261188224325,
+    "years": 4.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.06552539269228674,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.23689244141949667,
+    "sharpe_within_0.20": true
+   }
+  },
+  "C2_pairs": {
+   "bootstrap_vs_blend": {
+    "drawdown_gap": {
+     "p25": -0.13683721562656737,
+     "p5": -0.2232779764689226,
+     "p50": -0.07731860423059672,
+     "p75": -0.037288201493554995,
+     "p95": 0.009032451102890457
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.07,
+    "prob_sharpe_gap_above_0": 0.43,
+    "prob_sharpe_gap_above_minus_0.20": 0.675,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.2858128461731973,
+     "p5": -0.6762166947768817,
+     "p50": -0.044085297484080396,
+     "p75": 0.18816131560833338,
+     "p95": 0.618434589394981
+    }
+   },
+   "bootstrap_vs_primary": {
+    "drawdown_gap": {
+     "p25": -0.025045238738197223,
+     "p5": -0.1314276889576752,
+     "p50": 0.05801896214887542,
+     "p75": 0.11304365117362258,
+     "p95": 0.22310303643482182
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.67,
+    "prob_sharpe_gap_above_0": 0.055,
+    "prob_sharpe_gap_above_minus_0.20": 0.135,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.9666140108915979,
+     "p5": -1.3663324251622702,
+     "p50": -0.6784563925106475,
+     "p75": -0.36063815663023824,
+     "p95": 0.009205378239993438
+    }
+   },
+   "formation": {
+    "expected_by_chance": 2.25,
+    "mean_significant": 1.75,
+    "most_frequent_pairs": {
+     "SPY/XLE": 3,
+     "XLB/XLE": 3,
+     "XLB/XLP": 3,
+     "XLE/XLU": 3,
+     "XLF/XLP": 2,
+     "XLP/XLV": 2,
+     "XLP/XLY": 3,
+     "XLU/XLV": 3
+    },
+    "share_windows_above_chance": 0.17857142857142858,
+    "windows": 28
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.2117875578527461,
+    "cagr": 0.011444685756752726,
+    "cost_drag_per_year": 2.6983307755819993e-05,
+    "drawdown_episode": {
+     "peak": "2001-04-25",
+     "recovered": "2004-11-24",
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.1690391515625497,
+    "max_drawdown": -0.12330819901187218,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.06745826938954998,
+    "volatility": 0.045007867431551114,
+    "years": 6.93
+   },
+   "primary_same_dates": {
+    "avg_equity_weight": 0.6060222023155568,
+    "cagr": 0.07143448145929931,
+    "cost_drag_per_year": 0.002031987217174921,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2006-06-29"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.4288135477833678,
+    "max_drawdown": -0.19335847106758175,
+    "start": "2000-12-21",
+    "trades_per_year": 24.233543216943332,
+    "turnover_one_way_per_year": 5.0799680429373035,
+    "volatility": 0.13571711567231498,
+    "years": 6.93
+   },
+   "strategy": {
+    "avg_equity_weight": 0.21207843844949184,
+    "cagr": 0.0019018061627957827,
+    "cost_drag_per_year": 0.0006548695732650118,
+    "drawdown_episode": {
+     "peak": "2001-04-10",
+     "recovered": null,
+     "trough": "2003-04-10"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.2524958040360626,
+    "max_drawdown": -0.30749621625629087,
+    "start": "2000-12-21",
+    "trades_per_year": 9.953062392673154,
+    "turnover_one_way_per_year": 1.6371739331625297,
+    "volatility": 0.06365890887630718,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": -0.1841880172444187,
+    "meets_preregistered_target": false,
+    "shallower_max_drawdown": false,
+    "sharpe_gap": -0.08345665247351289,
+    "sharpe_within_0.20": true
+   }
+  },
+  "C3_shrinkage": {
+   "bootstrap_vs_blend": {
+    "drawdown_gap": {
+     "p25": 0.05062373929094838,
+     "p5": -0.05403394737210187,
+     "p50": 0.11430771702240716,
+     "p75": 0.19626760436500446,
+     "p95": 0.30561265612114297
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.855,
+    "prob_sharpe_gap_above_0": 0.955,
+    "prob_sharpe_gap_above_minus_0.20": 0.985,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": 0.3450960514085612,
+     "p5": 0.018373851186311525,
+     "p50": 0.6089588012228169,
+     "p75": 0.8733705008820024,
+     "p95": 1.1707333098823567
+    }
+   },
+   "bootstrap_vs_primary": {
+    "drawdown_gap": {
+     "p25": -0.009412268099752319,
+     "p5": -0.01940233085411556,
+     "p50": -0.003420949954750896,
+     "p75": 0.0009178113460572845,
+     "p95": 0.005096652350653338
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.33,
+    "prob_sharpe_gap_above_0": 0.365,
+    "prob_sharpe_gap_above_minus_0.20": 1.0,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": -0.029252252238897082,
+     "p5": -0.05675025982238995,
+     "p50": -0.010281091369509998,
+     "p75": 0.007483120065623527,
+     "p95": 0.0313462343590221
+    }
+   },
+   "covariance_oos_test": [
+    {
+     "mean_intensity": 0.08064,
+     "realised_vol_equal_weight": 0.16026,
+     "realised_vol_ledoit_wolf": 0.16685,
+     "realised_vol_sample": 0.16845,
+     "rebalances": 82,
+     "share_months_lw_lower": 0.84146,
+     "window": 60
+    },
+    {
+     "mean_intensity": 0.01951,
+     "realised_vol_equal_weight": 0.16029,
+     "realised_vol_ledoit_wolf": 0.16267,
+     "realised_vol_sample": 0.16287,
+     "rebalances": 83,
+     "share_months_lw_lower": 0.80723,
+     "window": 252
+    }
+   ],
+   "matched_blend": {
+    "avg_equity_weight": 0.6054040192581421,
+    "cagr": -0.011318077162913442,
+    "cost_drag_per_year": 4.757853165147936e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.17959746090276915,
+    "max_drawdown": -0.37583576115443573,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.1189463291286984,
+    "volatility": 0.12868906967465626,
+    "years": 6.93
+   },
+   "mean_shrinkage_intensity": 0.033187317814873975,
+   "primary_same_dates": {
+    "avg_equity_weight": 0.6060222023155568,
+    "cagr": 0.07143448145929931,
+    "cost_drag_per_year": 0.002031987217174921,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2006-06-29"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.4288135477833678,
+    "max_drawdown": -0.19335847106758175,
+    "start": "2000-12-21",
+    "trades_per_year": 24.233543216943332,
+    "turnover_one_way_per_year": 5.0799680429373035,
+    "volatility": 0.13571711567231498,
+    "years": 6.93
+   },
+   "strategy": {
+    "avg_equity_weight": 0.6060360798821546,
+    "cagr": 0.07014107804965497,
+    "cost_drag_per_year": 0.002209219130763697,
+    "drawdown_episode": {
+     "peak": "2006-02-07",
+     "recovered": null,
+     "trough": "2006-06-29"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.41876136764696703,
+    "max_drawdown": -0.19306259348494936,
+    "start": "2000-12-21",
+    "trades_per_year": 30.580423583285633,
+    "turnover_one_way_per_year": 5.523047826909241,
+    "volatility": 0.13627133518693027,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.18277316766948637,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.5983588285497362,
+    "sharpe_within_0.20": true
+   }
+  }
+ },
+ "meta": {
+  "bootstrap": {
+   "mean_block": 63,
+   "samples": 200,
+   "seed": 20261204
+  },
+  "cost_per_side": 0.0002,
+  "data_hash": "fb3207106651b86b",
+  "first_date": "2000-01-03",
+  "last_date": "2007-08-31",
+  "max_weight": 0.5,
+  "primary_fingerprint": "901e2d9b08ab3e34",
+  "primary_rule": {
+   "hold_rank": 5,
+   "mom_lookback": 252,
+   "mom_skip": 21,
+   "name": "PRIMARY",
+   "require_positive_momentum": true,
+   "require_trend": true,
+   "sma_window": 200,
+   "top_k": 3,
+   "universe": [
+    "SPY",
+    "XLB",
+    "XLE",
+    "XLF",
+    "XLI",
+    "XLK",
+    "XLP",
+    "XLU",
+    "XLV",
+    "XLY"
+   ]
+  },
+  "seed": 7,
+  "synthetic": true,
+  "validation": {}
+ },
+ "primary": {
+  "bootstrap": {
+   "drawdown_gap": {
+    "p25": 0.05288595342128816,
+    "p5": -0.05192725787616763,
+    "p50": 0.11907576421701244,
+    "p75": 0.20149214286065564,
+    "p95": 0.3108190868938789
+   },
+   "mean_block": 63,
+   "prob_shallower_drawdown": 0.86,
+   "prob_sharpe_gap_above_0": 0.955,
+   "prob_sharpe_gap_above_minus_0.20": 0.99,
+   "samples": 200,
+   "seed": 20261204,
+   "sharpe_gap": {
+    "p25": 0.3639927603471987,
+    "p5": 0.030862651422006886,
+    "p50": 0.6221657666590475,
+    "p75": 0.8977319640927548,
+    "p95": 1.1989766645405768
+   }
+  },
+  "cash": {
+   "cagr": 0.020200530386322635,
+   "drawdown_episode": {
+    "peak": "2000-12-21",
+    "recovered": "2000-12-21",
+    "trough": "2000-12-21"
+   },
+   "end": "2007-08-31",
+   "excess_sharpe": NaN,
+   "max_drawdown": 0.0,
+   "start": "2000-12-21",
+   "volatility": 2.1520129943616367e-19,
+   "years": 6.93
+  },
+  "holdings_share": {
+   "SPY": 0.158,
+   "XLB": 0.049,
+   "XLE": 0.326,
+   "XLF": 0.058,
+   "XLI": 0.293,
+   "XLK": 0.109,
+   "XLP": 0.095,
+   "XLU": 0.333,
+   "XLV": 0.36,
+   "XLY": 0.036
+  },
+  "matched_blend": {
+   "avg_equity_weight": 0.6053901416039373,
+   "cagr": -0.01131712836825527,
+   "cost_drag_per_year": 4.757849043145863e-05,
+   "drawdown_episode": {
+    "peak": "2001-01-18",
+    "recovered": null,
+    "trough": "2003-03-31"
+   },
+   "end": "2007-08-31",
+   "excess_sharpe": -0.17959707081045173,
+   "max_drawdown": -0.3758279693699119,
+   "start": "2000-12-21",
+   "trades_per_year": 11.684029765311964,
+   "turnover_one_way_per_year": 0.11894622607864659,
+   "volatility": 0.12868611793109025,
+   "years": 6.93
+  },
+  "spy_buy_hold": {
+   "avg_equity_weight": 1.0,
+   "cagr": -0.04233585348962565,
+   "cost_drag_per_year": 2.8849456210646823e-05,
+   "drawdown_episode": {
+    "peak": "2001-01-18",
+    "recovered": null,
+    "trough": "2003-03-31"
+   },
+   "end": "2007-08-31",
+   "excess_sharpe": -0.19122559653218266,
+   "max_drawdown": -0.5678158621374159,
+   "start": "2000-12-21",
+   "trades_per_year": 0.14424728105323412,
+   "turnover_one_way_per_year": 0.07212364052661706,
+   "volatility": 0.21268580148554736,
+   "years": 6.93
+  },
+  "strategy": {
+   "avg_equity_weight": 0.6060222023155568,
+   "cagr": 0.07143448145929931,
+   "cost_drag_per_year": 0.002031987217174921,
+   "drawdown_episode": {
+    "peak": "2006-02-07",
+    "recovered": null,
+    "trough": "2006-06-29"
+   },
+   "end": "2007-08-31",
+   "excess_sharpe": 0.4288135477833678,
+   "max_drawdown": -0.19335847106758175,
+   "start": "2000-12-21",
+   "trades_per_year": 24.233543216943332,
+   "turnover_one_way_per_year": 5.0799680429373035,
+   "volatility": 0.13571711567231498,
+   "years": 6.93
+  },
+  "subperiods": [
+   {
+    "blend": {
+     "cagr": -0.01131712836825527,
+     "drawdown_episode": {
+      "peak": "2001-01-18",
+      "recovered": null,
+      "trough": "2003-03-31"
+     },
+     "end": "2007-08-31",
+     "excess_sharpe": -0.17959707081045173,
+     "max_drawdown": -0.3758279693699119,
+     "start": "2000-12-21",
+     "volatility": 0.12868611793109025,
+     "years": 6.93
+    },
+    "period": "2000-12-21 to 2007-08-31",
+    "strategy": {
+     "avg_equity_weight": 0.6060222023155568,
+     "cagr": 0.07143448145929931,
+     "drawdown_episode": {
+      "peak": "2006-02-07",
+      "recovered": null,
+      "trough": "2006-06-29"
+     },
+     "end": "2007-08-31",
+     "excess_sharpe": 0.4288135477833678,
+     "max_drawdown": -0.19335847106758175,
+     "start": "2000-12-21",
+     "volatility": 0.13571711567231498,
+     "years": 6.93
+    }
+   }
+  ],
+  "verdict": {
+   "max_drawdown_gap": 0.18246949830233017,
+   "meets_preregistered_target": true,
+   "shallower_max_drawdown": true,
+   "sharpe_gap": 0.6084106185938195,
+   "sharpe_within_0.20": true
+  }
+ }
+}

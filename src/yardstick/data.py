@@ -100,20 +100,26 @@ def fetch_yahoo(tickers, cache_dir: Path, start: str = config.DATA_START,
     return out
 
 
-def fetch_dtb3(cache_dir: Path, refresh: bool = False) -> pd.Series:
-    """FRED 3-month T-bill secondary-market rate (percent, discount basis)."""
+def fetch_fred(series_id: str, cache_dir: Path, refresh: bool = False) -> pd.Series:
+    """A FRED series via the public fredgraph CSV endpoint, cached as ``<id>.csv``."""
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    path = cache_dir / "DTB3.csv"
+    path = cache_dir / f"{series_id}.csv"
     if refresh or not path.exists():
-        req = urllib.request.Request(FRED_DTB3_URL, headers={"User-Agent": "yardstick-research"})
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - fixed https URL
+        url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+        req = urllib.request.Request(url, headers={"User-Agent": "yardstick-research"})
+        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - fixed https host
             path.write_bytes(resp.read())
     df = pd.read_csv(path)
     date_col = df.columns[0]
-    s = pd.to_numeric(df["DTB3"], errors="coerce")
+    s = pd.to_numeric(df[series_id], errors="coerce")
     s.index = pd.to_datetime(df[date_col])
-    return s.dropna().rename("DTB3")
+    return s.dropna().rename(series_id)
+
+
+def fetch_dtb3(cache_dir: Path, refresh: bool = False) -> pd.Series:
+    """FRED 3-month T-bill secondary-market rate (percent, discount basis)."""
+    return fetch_fred("DTB3", cache_dir, refresh)
 
 
 # ---------------------------------------------------------------------------

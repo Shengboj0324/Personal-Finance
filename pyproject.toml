@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 yahoo = ["yfinance>=0.2.50"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "scikit-learn>=1.4"]
 
 [project.scripts]
 yardstick = "yardstick.cli:main"
