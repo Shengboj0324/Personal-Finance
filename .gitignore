@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+# Downloaded market data is cached locally and never committed (vendor terms).
+data/cache/
+results/*.csv
