@@ -44,3 +44,8 @@ Tests cover time leakage, hand accounting, costs, the cash switch, constraints,
 bootstrap reproducibility, matching, covariance shrinkage, and candidate rules.
 No tuning or promotion of an ablation occurs after seeing results. Historical
 results do not establish that this account should be traded.
+
+The committed historical evaluation is in
+[reports/yardstick/report.md](reports/yardstick/report.md), with exact results in
+[summary.json](reports/yardstick/summary.json) and the freeze/run chronology in
+[EVALUATION.md](reports/yardstick/EVALUATION.md).
