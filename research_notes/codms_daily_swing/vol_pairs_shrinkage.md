@@ -40,4 +40,25 @@ The comparison uses only sessions both books actually trade. `TOOLS` clears CODM
 
 ## Results
 
-Not recorded in this commit. The backtest is one pass after these rules are committed.
+Rules above were committed before this run. Nothing in `TOOLS` was changed after the numbers came back. Prices are the same Yahoo panel as the benchmark, 22 December 1998 through 4 December 2026. The tools book starts on 24 January 2000 because the HAR regression needs a year of daily ranges on top of the 12-1 window. The horse race uses the 6,758 sessions both books trade. Highs and lows are a second pull of the same Yahoo chart, adjusted by that pull's close factor, and forced to contain the benchmark open and close. Cache files stay local.
+
+HAR produced a positive next-day variance forecast on 99.96% of decision sessions. The cointegration veto fired on 64 name-sessions out of 6,759. The short-spread diagnostic was gross-invested only 7.7% of the time.
+
+| Book | CAGR | Volatility | Sharpe | Max drawdown | Ending wealth | Equity weight | Turnover / year |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| TOOLS | 3.1% | 9.8% | 0.17 | −27.1% | 2.28× | 77.5% | 17.0 |
+| No HAR, trailing vol | 3.5% | 9.6% | 0.21 | −27.3% | 2.50× | 75.4% | 15.4 |
+| No shrinkage, equal weight | 4.5% | 12.3% | 0.27 | −32.2% | 3.26× | 85.8% | 17.7 |
+| No cointegration veto | 3.2% | 9.8% | 0.18 | −26.8% | 2.30× | 77.5% | 16.4 |
+| CODMS, same sessions | 5.7% | 14.7% | 0.32 | −35.9% | 4.43× | 82% | 9.6 |
+| TOOLS matched SPY/cash | 7.0% | 14.9% | 0.40 | −45.0% | 6.16× | 77.5% | — |
+
+`TOOLS` does **not** clear the benchmark. The drawdown is shallower (−27.1% versus −35.9%). Ending wealth is lower (2.28× versus 4.43×). The Sharpe gap versus its own matched blend is 0.23, outside the 0.20 tolerance. A block bootstrap of the Sharpe difference versus CODMS, 21-session blocks, runs from about −0.39 to +0.08. The IID standard error of the 0.17 Sharpe is 0.19. The probabilistic Sharpe against zero is 0.81. Cost drag is about 0.68% a year, against about 0.39% for CODMS, because turnover is 17 turns a year rather than 10.
+
+The ablations say which piece did it. Removing shrinkage and using equal weight raises wealth from 2.28× to 3.26× and the Sharpe from 0.17 to 0.27, and it is still behind CODMS. That is the DeMiguel, Garlappi, and Uppal result on this universe: the optimized weights gave up the equity premium inside the same eligible set. Removing HAR, and sizing with the benchmark's 63-session volatility instead, raises wealth only to 2.50×. The forecast was on almost every day and it did not improve the book. Removing the veto changes wealth from 2.28× to 2.30×. Sixty-four vetoes are not an edge.
+
+The dollar-neutral diagnostic compounds at 1.9% with a Sharpe of 0.03, a worst loss of −11.7%, and ending wealth of 1.67×, after 2 basis points a side and 50 basis points of borrow. Its probability of a positive true Sharpe is 0.56. It was in a spread only 7.7% of sessions. Sector-versus-SPY cointegration, traded with a short leg this account does not have, does not survive costs here. That matches Do and Faff, and it is why the diagnostic is not promoted.
+
+On the stress windows the tools book loses less than SPY in the long bears (dot-com −18% versus −33%, the financial crisis −23% versus −46%) and also loses 2022 (−11%), a year the momentum benchmark made +13%. In 2026 through 4 December it made +13% against the benchmark's +22%, while staying about 99% invested. Lower variance was purchased by missing the rebounds and the sector winners.
+
+The competitive conclusion is the pre-registered one. CODMS remains the benchmark. Adding a next-day variance forecast, a shrunk minimum-variance weight, and a cointegration veto made a smoother path and a poorer account. The code that implements the three estimators is tested against the published formulas. The data do not support replacing the simpler book with them.

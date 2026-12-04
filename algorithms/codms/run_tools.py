@@ -77,6 +77,9 @@ def _report(result: RunResult) -> dict[str, object]:
     if result.dates:
         stats["first_session"] = result.dates[0].isoformat()
         stats["last_session"] = result.dates[-1].isoformat()
+    for key in ("har_forecast_share", "vetoed_name_sessions", "decision_sessions", "average_gross"):
+        if key in result.notes:
+            stats[key] = result.notes[key]
     return stats
 
 
