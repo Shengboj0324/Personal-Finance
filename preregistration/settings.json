@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "universe": ["SPY", "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"],
+  "primary": {"sma": 200, "momentum": 252, "skip": 21, "top": 3, "hold_rank": 5, "trend": true, "absolute": true, "cap": 0.5},
+  "execution": {"cost_per_side": 0.0002, "initial_nav": 1000, "cash_switch_inclusive": "2007-05-30", "fill": "next_open", "drift": true},
+  "bootstrap": {"resamples": 2000, "mean_block": 63, "seed": 20261204},
+  "success": {"max_drawdown_gap_strictly_above": 0, "excess_sharpe_gap_at_least": -0.2},
+  "ablations": {
+    "no_trend": {"trend": false},
+    "no_absolute": {"absolute": false},
+    "no_hysteresis": {"hold_rank": 3},
+    "top_5": {"top": 5, "hold_rank": 7},
+    "faster": {"sma": 100, "momentum": 126},
+    "spy_only": {"top": 1, "hold_rank": 1}
+  },
+  "c1": {"ewma_lambda": 0.94, "har_first_fit": 756, "refit": 21, "har_means": [1, 5, 22], "vol_target": 0.15, "scale_step": 0.1, "variance_floor": 1e-12},
+  "c2": {"formation": 252, "trading": 63, "p_threshold": 0.05, "entry_z": 2, "position_size": 0.25, "max_positions": 4, "max_name": 0.5},
+  "c3": {"window": 252, "cap": 0.5, "oos_windows": [60, 252], "oos_horizon": 21, "slsqp_ftol": 1e-12, "slsqp_maxiter": 1000}
+}
