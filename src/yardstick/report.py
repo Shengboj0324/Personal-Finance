@@ -40,6 +40,21 @@ def _boot(b: dict, label: str = "matched blend") -> list[str]:
     ]
 
 
+def _robust(rb: dict, title: str = "Robustness panel and rubric (PRIMARY)") -> list[str]:
+    return [f"### {title}", "",
+            "| Check | Result |", "|---|---|",
+            f"| One extra bar of lag | target {'still met' if rb['extra_lag_meets_target'] else 'lost'} |",
+            f"| 2x costs (4 bp per side) | target {'still met' if rb['double_cost_meets_target'] else 'lost'} |",
+            f"| Placebo books (random names, same exposure path), {len(rb['placebo_sharpes'])} seeds | "
+            f"{_p(rb['placebo_share_at_least_as_good'], 0)} reach the strategy's Sharpe or better |",
+            f"| One-parameter neighbourhood ({len(rb['neighbourhood'])} variants) | {_p(rb['neighbourhood_share_meeting_target'], 0)} meet the target |",
+            f"| Drop one ETF (10 variants) | {_p(rb['drop_one_share_meeting_target'], 0)} meet the target |",
+            f"| PBO over the rule family ({rb['family_size']} configurations, CSCV) | {_f(rb['pbo']['pbo'])} |",
+            f"| Deflated Sharpe (family size {rb['family_size']}) | {_f(rb['deflated_sharpe']['dsr'])} |", "",
+            f"Rubric verdict: **{rb['rubric']['verdict']}**" +
+            (": " + "; ".join(rb["rubric"]["failures"] + rb["rubric"]["weaknesses"]) if rb["rubric"]["failures"] + rb["rubric"]["weaknesses"] else "") + "."]
+
+
 def _verdict(v: dict) -> str:
     return (f"shallower max drawdown: **{'yes' if v['shallower_max_drawdown'] else 'no'}** "
             f"(gap {_p(v['max_drawdown_gap'])}); Sharpe gap {_f(v['sharpe_gap'])} "
@@ -99,6 +114,17 @@ def render_markdown(r: dict) -> str:
         a, b = row["strategy"], row["blend"]
         L.append(f"| {row['period']} | {_p(a['cagr'])} | {_f(a['excess_sharpe'])} | {_p(a['max_drawdown'])} | "
                  f"{_p(a.get('avg_equity_weight'), 0)} | {_p(b['cagr'])} | {_f(b['excess_sharpe'])} | {_p(b['max_drawdown'])} |")
+    if "extended" in p:
+        x = p["extended"]
+        L += ["", "### Full metrics panel (PRIMARY)", "",
+              f"Sortino {_f(x['sortino'])}; Calmar {_f(x['calmar'])}; downside deviation {_p(x['downside_deviation'])}; "
+              f"longest time under water {x['longest_underwater_days']} trading days; skew {_f(x['skew'])}; excess kurtosis "
+              f"{_f(x['excess_kurtosis'])}; hit rate {_p(x['hit_rate'], 0)} with payoff ratio {_f(x['payoff_ratio'])}; "
+              f"Lo-adjusted Sharpe {_f(x['lo_adjusted_sharpe'])} (IID SE {_f(x['sharpe_se_iid'])}); PSR {_f(x['psr_vs_zero'])}; "
+              f"deflated Sharpe {_f(x['deflated_sharpe'])} with {x['n_trials_for_dsr']} trials; beta to the matched blend "
+              f"{_f(x['beta_to_benchmark'])}; average names held {_f(x['avg_names_held'], 1)} (HHI {_f(x['avg_concentration_hhi'])})."]
+    if "robustness" in p:
+        L += ["", *_robust(p["robustness"])]
     L += ["", "Share of days each ETF was held: " +
           ", ".join(f"{k} {_p(v, 0)}" for k, v in sorted(p["holdings_share"].items(), key=lambda kv: -kv[1])), ""]
 
@@ -131,6 +157,8 @@ def render_markdown(r: dict) -> str:
                   _stats_row("PRIMARY, same dates", c["primary_same_dates"]), "",
                   "Against its matched blend: " + _verdict(c["verdict"]), "",
                   *_boot(c["bootstrap_vs_blend"]), "", *_boot(c["bootstrap_vs_primary"], "PRIMARY"), ""]
+            if "robustness" in c:
+                L += [*_robust(c["robustness"], "Robustness panel and rubric"), ""]
             if "forecast_losses" in c:
                 fl = c["forecast_losses"]
                 L += [f"Out-of-sample next-day variance forecasts for SPY, {fl['start']} to {fl['end']} ({fl['n']} days). "

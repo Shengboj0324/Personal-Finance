@@ -46,6 +46,24 @@ Share of resamples with Sharpe gap > -0.20: 75%; > 0: 22%; shallower drawdown: 5
 | 2010-01-04 to 2019-12-31 | 9.1% | 0.70 | -19.5% | 95% | 11.7% | 0.90 | -16.7% |
 | 2020-01-02 to 2026-12-03 | 8.3% | 0.41 | -25.3% | 93% | 12.9% | 0.63 | -29.5% |
 
+### Full metrics panel (PRIMARY)
+
+Sortino 0.40; Calmar 0.14; downside deviation 10.5%; longest time under water 1391 trading days; skew -0.69; excess kurtosis 3.79; hit rate 56% with payoff ratio 0.86; Lo-adjusted Sharpe 0.32 (IID SE 0.20); PSR 0.94; deflated Sharpe 0.49 with 10 trials; beta to the matched blend 0.55; average names held 2.6 (HHI 0.34).
+
+### Robustness panel and rubric (PRIMARY)
+
+| Check | Result |
+|---|---|
+| One extra bar of lag | target still met |
+| 2x costs (4 bp per side) | target still met |
+| Placebo books (random names, same exposure path), 20 seeds | 35% reach the strategy's Sharpe or better |
+| One-parameter neighbourhood (8 variants) | 88% meet the target |
+| Drop one ETF (10 variants) | 90% meet the target |
+| PBO over the rule family (15 configurations, CSCV) | 0.20 |
+| Deflated Sharpe (family size 15) | 0.41 |
+
+Rubric verdict: **inconclusive**: deflated Sharpe 0.41 not above 0.95.
+
 Share of days each ETF was held: XLK 40%, XLY 30%, XLU 30%, XLE 29%, XLF 28%, XLI 27%, XLV 22%, XLB 19%, XLP 18%, SPY 16%
 
 ## Ablations (reported only; they cannot replace PRIMARY)
@@ -92,6 +110,20 @@ Stationary block bootstrap vs PRIMARY: 2000 resamples, mean block 63 days, seed 
 | Max drawdown (positive = shallower) | 2.8% | 6.4% | 9.4% | 13.2% | 19.2% |
 
 Share of resamples with Sharpe gap > -0.20: 100%; > 0: 88%; shallower drawdown: 99%.
+
+### Robustness panel and rubric
+
+| Check | Result |
+|---|---|
+| One extra bar of lag | target still met |
+| 2x costs (4 bp per side) | target still met |
+| Placebo books (random names, same exposure path), 20 seeds | 20% reach the strategy's Sharpe or better |
+| One-parameter neighbourhood (8 variants) | 100% meet the target |
+| Drop one ETF (10 variants) | 100% meet the target |
+| PBO over the rule family (15 configurations, CSCV) | 0.30 |
+| Deflated Sharpe (family size 15) | 0.66 |
+
+Rubric verdict: **inconclusive**: PBO 0.30 not below 0.3; deflated Sharpe 0.66 not above 0.95.
 
 Out-of-sample next-day variance forecasts for SPY, 2001-01-02 to 2026-12-02 (6518 days). Lower QLIKE is better; a Mincer-Zarnowitz slope near 1 means unbiased scaling.
 

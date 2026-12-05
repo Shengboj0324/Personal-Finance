@@ -17,7 +17,8 @@ from .candidates import shrinkage as sh_mod
 from .data import MarketData
 from .engine import run_backtest
 from .evaluate import buy_and_hold, compare_pair, compare_to_matched_blend, stats, subperiods
-from .metrics import summarize
+from .metrics import extended_metrics, summarize
+from . import robustness
 from .report import render_markdown
 from .signals import trend_momentum_targets
 
@@ -27,7 +28,7 @@ def _log(msg: str) -> None:
 
 
 def run_all(md: MarketData, samples: int = config.BOOTSTRAP_SAMPLES,
-            ablation_samples: int = 500, with_candidates: bool = True) -> dict:
+            ablation_samples: int = 500, with_candidates: bool = True, with_robustness: bool = True) -> dict:
     if config.PRIMARY.fingerprint() != config.PRIMARY_FINGERPRINT:
         raise RuntimeError("PRIMARY has changed since it was frozen; add an ablation instead")
     out: dict = {"meta": {**md.meta, "primary_fingerprint": config.PRIMARY_FINGERPRINT,
@@ -54,7 +55,13 @@ def run_all(md: MarketData, samples: int = config.BOOTSTRAP_SAMPLES,
         "verdict": cmp_.verdict,
         "subperiods": subperiods(prim, cmp_.blend, md),
         "holdings_share": prim.weights.drop(columns="CASH").gt(0).mean().round(3).to_dict(),
+        "extended": extended_metrics(prim.returns, md.cash_return, benchmark=cmp_.blend.returns,
+                                     weights=prim.weights, n_trials=1 + len(config.ABLATIONS) + 3),
+        "extended_blend": extended_metrics(cmp_.blend.returns, md.cash_return),
     }
+    if with_robustness:
+        _log("robustness panel: PRIMARY")
+        out["primary"]["robustness"] = robustness.panel(md)
     returns.update({"PRIMARY": prim.returns, "matched_blend": cmp_.blend.returns,
                     "SPY": spy.returns, "cash": cash_r})
 
@@ -79,6 +86,11 @@ def run_all(md: MarketData, samples: int = config.BOOTSTRAP_SAMPLES,
         dec = rv_mod.vol_overlay_targets(prim_dec, fc["har"])
         res = run_backtest(md, dec, "C1_PRIMARY_har_vol_overlay", start=start)
         out["candidates"]["C1_vol_overlay"] = _candidate_block(md, res, prim, samples)
+        if with_robustness:
+            _log("robustness panel: C1")
+            har = fc["har"]
+            out["candidates"]["C1_vol_overlay"]["robustness"] = robustness.panel(
+                md, transform=lambda d: rv_mod.vol_overlay_targets(d, har))
         out["candidates"]["C1_vol_overlay"]["forecast_losses"] = {
             "table": losses.round(6).to_dict(orient="index"), **losses.attrs}
         returns[res.name] = res.returns
