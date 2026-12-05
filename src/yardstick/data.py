@@ -245,3 +245,140 @@ def synthetic_market(n_days: int = 1500, tickers=config.UNIVERSE, seed: int = 0,
     meta = {"synthetic": True, "seed": seed, "first_date": str(index[0].date()),
             "last_date": str(index[-1].date()), "data_hash": _panel_hash(panels), "validation": {}}
     return MarketData(panels["Open"], panels["High"], panels["Low"], panels["Close"], cash, meta)
+
+
+# ---------------------------------------------------------------------------
+# Paper-trading data: raw prices, cash dividends, volume, point-in-time snapshots
+# ---------------------------------------------------------------------------
+def dividends_from_adjustment(raw: pd.DataFrame, min_yield: float = 1e-5) -> pd.Series:
+    """Cash dividend per share on each ex-date, recovered from the Adj Close / Close factor.
+
+    Yahoo back-adjusts by multiplying earlier prices by (1 - D / Close[t-1]) at
+    each ex-date t, so D = Close[t-1] * (1 - f[t-1] / f[t]) with f = Adj / Close.
+    """
+    f = raw["Adj Close"] / raw["Close"]
+    prev_close = raw["Close"].shift(1)
+    d = prev_close * (1.0 - f.shift(1) / f)
+    return d.where(d > prev_close * min_yield, 0.0).fillna(0.0)
+
+
+def fetch_volume(tickers, cache_dir: Path, refresh: bool = False, end: str | None = None) -> pd.DataFrame:
+    """Daily share volume, cached separately so the price cache (and its hash) is untouched."""
+    vdir = Path(cache_dir) / "volume"
+    vdir.mkdir(parents=True, exist_ok=True)
+    missing = [t for t in tickers if refresh or not (vdir / f"{t}.csv").exists()]
+    if missing:
+        import yfinance as yf
+        raw = yf.download(missing, start=config.DATA_START, end=end or dt.date.today().isoformat(),
+                          auto_adjust=False, progress=False, group_by="ticker", threads=False)
+        for t in missing:
+            df = raw[t] if isinstance(raw.columns, pd.MultiIndex) else raw
+            s = df["Volume"].dropna()
+            s.index = pd.DatetimeIndex(s.index).tz_localize(None).normalize()
+            s.rename("Volume").rename_axis("Date").to_csv(vdir / f"{t}.csv")
+    cols = {}
+    for t in tickers:
+        p = vdir / f"{t}.csv"
+        if p.exists():
+            cols[t] = pd.read_csv(p, index_col="Date", parse_dates=["Date"])["Volume"].astype(float)
+    return pd.DataFrame(cols)
+
+
+@dataclass
+class PaperData:
+    """Everything a paper book needs, aligned on the benchmark calendar.
+
+    * ``adj``: total-return-adjusted panels (signals only).
+    * ``raw_open`` / ``raw_close`` / ``raw_low`` / ``raw_high``: traded prices (split-adjusted,
+      not dividend-adjusted) used for fills and valuation.
+    * ``dividends``: cash dividend per share on ex-dates.
+    * ``volume``: shares; ``cash_return``: daily cash yield on uninvested cash.
+    """
+
+    adj: MarketData
+    raw_open: pd.DataFrame
+    raw_high: pd.DataFrame
+    raw_low: pd.DataFrame
+    raw_close: pd.DataFrame
+    dividends: pd.DataFrame
+    volume: pd.DataFrame
+
+    @property
+    def index(self) -> pd.DatetimeIndex:
+        return self.adj.index
+
+    def adj_close_upto(self, d) -> pd.DataFrame:
+        return self.adj.close.loc[: pd.Timestamp(d)]
+
+
+def paper_data_from_raw(raw: dict[str, pd.DataFrame], dtb3: pd.Series, volume: pd.DataFrame | None = None,
+                        universe=config.UNIVERSE) -> PaperData:
+    md = assemble(raw, dtb3, universe)
+    idx = md.index
+    pick = lambda col: pd.DataFrame({t: raw[t][col].reindex(idx) for t in universe})  # noqa: E731
+    div = pd.DataFrame({t: dividends_from_adjustment(raw[t]).reindex(idx).fillna(0.0) for t in universe})
+    vol = (volume.reindex(idx) if volume is not None else pd.DataFrame(index=idx)).reindex(columns=list(universe))
+    return PaperData(md, pick("Open"), pick("High"), pick("Low"), pick("Close"), div, vol)
+
+
+def load_paper_data(cache_dir: Path, refresh: bool = False, end: str | None = None,
+                    with_volume: bool = True) -> PaperData:
+    tickers = list(config.UNIVERSE) + [config.CASH_TICKER]
+    raw = fetch_yahoo(tickers, cache_dir, refresh=refresh, end=end)
+    dtb3 = fetch_dtb3(cache_dir, refresh=refresh)
+    vol = fetch_volume(list(config.UNIVERSE), cache_dir, refresh=refresh, end=end) if with_volume else None
+    pdata = paper_data_from_raw(raw, dtb3, vol)
+    pdata.adj.meta["dtb3_last"] = str(dtb3.index[-1].date())
+    return pdata
+
+
+def snapshot(cache_dir: Path, snapshot_root: Path, tail_rows: int = 30, tickers=None) -> Path:
+    """Keep an 'as first seen' copy of the newest rows of every cached file, with checksums.
+
+    Only the last ``tail_rows`` rows are copied (the disk budget is tight); the
+    manifest records the SHA-256 of each full cached file, so any later
+    revision of history by the vendor is detectable.
+    """
+    cache_dir = Path(cache_dir)
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
+    out = Path(snapshot_root) / stamp
+    out.mkdir(parents=True, exist_ok=True)
+    files = sorted(cache_dir.glob("*.csv"))
+    if tickers is not None:
+        files = [f for f in files if f.stem in set(tickers) | {"DTB3"}]
+    manifest = {}
+    for f in files:
+        blob = f.read_bytes()
+        lines = blob.decode().splitlines()
+        (out / f.name).write_text("\n".join(lines[:1] + lines[1:][-tail_rows:]) + "\n")
+        manifest[f.name] = {"sha256_full_file": hashlib.sha256(blob).hexdigest(), "rows": len(lines) - 1,
+                            "last_row": lines[-1].split(",")[0]}
+    (out / "MANIFEST.json").write_text(json.dumps({"created_utc": stamp, "files": manifest}, indent=2))
+    return out
+
+
+def revisions_since(snapshot_dir: Path, cache_dir: Path) -> dict[str, int]:
+    """Count rows in a snapshot whose values differ from the current cache (vendor revisions)."""
+    changed = {}
+    for f in Path(snapshot_dir).glob("*.csv"):
+        cur = Path(cache_dir) / f.name
+        if not cur.exists():
+            continue
+        a = pd.read_csv(f, index_col=0)
+        b = pd.read_csv(cur, index_col=0).reindex(a.index)
+        common = a.columns.intersection(b.columns)
+        diff = ~np.isclose(a[common].to_numpy(float), b[common].to_numpy(float), rtol=1e-9, equal_nan=True)
+        changed[f.stem] = int(diff.any(axis=1).sum())
+    return changed
+
+
+def synthetic_paper_data(n_days: int = 900, seed: int = 0, dividend: tuple | None = None,
+                         tickers=config.UNIVERSE) -> PaperData:
+    """Synthetic PaperData (raw = adjusted prices, optional single cash dividend) for tests."""
+    md = synthetic_market(n_days, tickers, seed)
+    div = pd.DataFrame(0.0, index=md.index, columns=list(tickers))
+    if dividend is not None:
+        t, i, amount = dividend
+        div.iloc[i, list(tickers).index(t)] = amount
+    vol = pd.DataFrame(1e7, index=md.index, columns=list(tickers))
+    return PaperData(md, md.open.copy(), md.high.copy(), md.low.copy(), md.close.copy(), div, vol)

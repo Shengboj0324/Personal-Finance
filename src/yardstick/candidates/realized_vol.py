@@ -115,3 +115,25 @@ def vol_overlay_targets(primary: pd.DataFrame, forecast_var: pd.Series,
     out = primary.mul(scale, axis=0)
     out[scale.isna() & primary.notna().any(axis=1)] = np.nan  # not ready until the forecast exists
     return out
+
+
+def forecast_har_last(rv: pd.Series, min_train: int = config.HAR_MIN_TRAIN,
+                      refit_every: int = config.HAR_REFIT_EVERY) -> float:
+    """``forecast_har(rv).iloc[-1]`` without computing the whole history (for daily paper trading)."""
+    n = len(rv)
+    t = n - 1
+    if t < min_train:
+        return float("nan")
+    refit_t = min_train + ((t - min_train) // refit_every) * refit_every
+    X = _har_design(rv)
+    Xa = X.to_numpy()
+    ya = np.log(rv).shift(-1).to_numpy()
+    valid_x = X.notna().all(axis=1).to_numpy()
+    s_idx = np.arange(refit_t)
+    ok = valid_x[s_idx] & np.isfinite(ya[s_idx])
+    if ok.sum() <= 100 or not valid_x[t]:
+        return float("nan")
+    A, b = Xa[s_idx[ok]], ya[s_idx[ok]]
+    beta, *_ = np.linalg.lstsq(A, b, rcond=None)
+    sigma2 = float(np.var(b - A @ beta, ddof=A.shape[1]))
+    return float(np.exp(Xa[t] @ beta + 0.5 * sigma2))

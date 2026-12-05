@@ -149,6 +149,7 @@ class TaxLedger:
                 tax = st_taxable * st_rate + lt_taxable * lt_rate + div * div_rate
             washed = float(sel["wash_disallowed"].sum()) if len(sel) else 0.0
             rows.append({"year": y, "short_term": st, "long_term": lt, "dividends": div,
+                         # gross: a loss that rolls through several replacements is counted each time
                          "wash_disallowed": washed, "loss_deducted": deductible, "carryforward": carry,
                          "estimated_tax": tax})
         return pd.DataFrame(rows).set_index("year") if rows else pd.DataFrame()

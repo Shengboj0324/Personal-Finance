@@ -42,21 +42,54 @@ def trend_momentum_targets(close: pd.DataFrame, rule: TrendMomentumRule) -> pd.D
     for i in range(len(close)):
         if not ready_day[i]:
             continue
-        cand = np.flatnonzero(elig_a[i])
-        order = cand[np.argsort(-mom_a[i, cand], kind="stable")]
-        rank = {j: r + 1 for r, j in enumerate(order)}
-        keep = sorted((j for j in held if j in rank and rank[j] <= rule.hold_rank), key=rank.get)
-        keep = keep[: rule.top_k]
-        for j in order:
-            if len(keep) >= rule.top_k:
-                break
-            if j not in keep:
-                keep.append(j)
-        held = keep
+        held = select_names(mom_a[i], elig_a[i], held, rule)
         row = np.zeros(len(tickers))
-        row[keep] = slot
+        row[held] = slot
         out[i] = row
     return pd.DataFrame(out, index=close.index, columns=tickers)
+
+
+def select_names(mom_row: np.ndarray, elig_row: np.ndarray, held: list[int], rule: TrendMomentumRule) -> list[int]:
+    """One step of the selection state machine (column positions in, column positions out).
+
+    Eligible names are ranked by momentum; a held name stays while it is
+    eligible and ranked within ``hold_rank``; free slots go to the best-ranked
+    names not held. Shared by the backtest and the paper-trading book.
+    """
+    cand = np.flatnonzero(elig_row)
+    order = cand[np.argsort(-mom_row[cand], kind="stable")]
+    rank = {j: r + 1 for r, j in enumerate(order)}
+    keep = sorted((j for j in held if j in rank and rank[j] <= rule.hold_rank), key=rank.get)
+    keep = keep[: rule.top_k]
+    for j in order:
+        if len(keep) >= rule.top_k:
+            break
+        if j not in keep:
+            keep.append(int(j))
+    return [int(j) for j in keep]
+
+
+def latest_inputs(close: pd.DataFrame, rule: TrendMomentumRule) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Momentum, eligibility and readiness for the last row of ``close`` only (paper trading).
+
+    Uses just the trailing window needed, so it is cheap to call every day and
+    by construction sees no data after the last row.
+    """
+    close = close[list(rule.universe)]
+    need = max(rule.sma_window, rule.mom_lookback + 1)
+    tail = close.iloc[-need:]
+    last = tail.iloc[-1].to_numpy(float)
+    if len(tail) < need:
+        return np.full(len(last), np.nan), np.zeros(len(last), bool), False
+    sma = tail.iloc[-rule.sma_window:].mean().to_numpy(float)
+    mom = (tail.iloc[-1 - rule.mom_skip] / tail.iloc[-1 - rule.mom_lookback] - 1.0).to_numpy(float)
+    ready = np.isfinite(sma) & np.isfinite(mom) & np.isfinite(last)
+    elig = ready.copy()
+    if rule.require_trend:
+        elig &= last > sma
+    if rule.require_positive_momentum:
+        elig &= mom > 0
+    return mom, elig, bool(ready.all())
 
 
 def constant_targets(index: pd.DatetimeIndex, weights: dict[str, float], start=None) -> pd.DataFrame:
