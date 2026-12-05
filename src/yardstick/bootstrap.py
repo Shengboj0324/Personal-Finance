@@ -25,9 +25,9 @@ def stationary_indices(n: int, mean_block: int, rng: np.random.Generator) -> np.
     return (fresh[block_pos][block_id] + offset) % n
 
 
-def _sharpe_rows(ex: np.ndarray) -> np.ndarray:
+def _sharpe_rows(ex: np.ndarray, ppy: int = PPY) -> np.ndarray:
     sd = ex.std(axis=1, ddof=1)
-    return np.where(sd > 0, ex.mean(axis=1) / np.where(sd > 0, sd, 1.0) * np.sqrt(PPY), np.nan)
+    return np.where(sd > 0, ex.mean(axis=1) / np.where(sd > 0, sd, 1.0) * np.sqrt(ppy), np.nan)
 
 
 def _mdd_rows(r: np.ndarray) -> np.ndarray:
@@ -38,7 +38,7 @@ def _mdd_rows(r: np.ndarray) -> np.ndarray:
 
 def paired_gap(strategy: np.ndarray, baseline: np.ndarray, cash: np.ndarray,
                samples: int = config.BOOTSTRAP_SAMPLES, mean_block: int = config.BOOTSTRAP_MEAN_BLOCK,
-               seed: int = config.BOOTSTRAP_SEED, chunk: int = 100) -> dict:
+               seed: int = config.BOOTSTRAP_SEED, chunk: int = 100, periods_per_year: int = PPY) -> dict:
     """Bootstrap distribution of Sharpe(strategy) - Sharpe(baseline) and of the drawdown gap.
 
     Drawdown gap = MDD(strategy) - MDD(baseline); positive means the strategy's
@@ -57,7 +57,7 @@ def paired_gap(strategy: np.ndarray, baseline: np.ndarray, cash: np.ndarray,
         m = min(chunk, samples - done)
         ii = np.stack([stationary_indices(n, mean_block, rng) for _ in range(m)])
         ss, bb, cc = s[ii], b[ii], c[ii]
-        sh_gap.append(_sharpe_rows(ss - cc) - _sharpe_rows(bb - cc))
+        sh_gap.append(_sharpe_rows(ss - cc, periods_per_year) - _sharpe_rows(bb - cc, periods_per_year))
         dd_gap.append(_mdd_rows(ss) - _mdd_rows(bb))
         done += m
     sh = np.concatenate(sh_gap)
