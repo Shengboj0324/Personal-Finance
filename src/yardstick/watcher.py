@@ -202,7 +202,8 @@ def launchd_plist(python: str, repo: Path, root: str = "paper/live", hour: int =
   <key>ProgramArguments</key>
   <array>
     <string>{python}</string><string>-m</string><string>yardstick</string>
-    <string>paper</string><string>run</string><string>--root</string><string>{root}</string><string>--refresh</string>
+    <string>paper</string><string>run</string><string>--root</string><string>{root}</string>
+    <string>--cache</string><string>data/live_cache</string><string>--refresh</string>
   </array>
   <key>WorkingDirectory</key><string>{repo}</string>
   <key>EnvironmentVariables</key><dict><key>PYTHONPATH</key><string>{repo}/src</string></dict>

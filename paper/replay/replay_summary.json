@@ -1,0 +1,216 @@
+{
+ "PRIMARY": {
+  "start": "2025-01-02",
+  "end": "2026-12-03",
+  "sessions": 482,
+  "initial_cash": 1000.0,
+  "ending_equity": 1086.3562107996381,
+  "ending_equity_spy": 1278.6666975582982,
+  "ending_equity_matched_blend": 1275.1326533669264,
+  "paper": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.04425621646757727,
+   "volatility": 0.14477600332624144,
+   "excess_sharpe": 0.11677403622008803,
+   "max_drawdown": -0.19072073264371703,
+   "drawdown_episode": {
+    "peak": "2025-01-30",
+    "trough": "2025-04-25",
+    "recovered": "2026-05-11"
+   }
+  },
+  "engine_same_decisions": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.04222302616468743,
+   "volatility": 0.14486357723977303,
+   "excess_sharpe": 0.10334750924783569,
+   "max_drawdown": -0.19161692405327369,
+   "drawdown_episode": {
+    "peak": "2025-01-30",
+    "trough": "2025-04-25",
+    "recovered": "2026-05-14"
+   }
+  },
+  "backtest_same_dates": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.04754922663328487,
+   "volatility": 0.14485388168475352,
+   "excess_sharpe": 0.13851432481041476,
+   "max_drawdown": -0.19185223927080652,
+   "drawdown_episode": {
+    "peak": "2025-01-30",
+    "trough": "2025-04-25",
+    "recovered": "2026-05-14"
+   }
+  },
+  "matched_blend": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.13549865341610756,
+   "volatility": 0.17324458863283188,
+   "excess_sharpe": 0.6054766445294584,
+   "max_drawdown": -0.18447701329243638,
+   "drawdown_episode": {
+    "peak": "2025-02-19",
+    "trough": "2025-04-08",
+    "recovered": "2025-06-26"
+   }
+  },
+  "tracking_difference_annual": 0.0019363201874613906,
+  "tracking_error_annual": 0.0012735913721120835,
+  "fills": 95,
+  "missed_orders": 0,
+  "avg_exec_cost_bps_per_side": 1.0829394628122064,
+  "max_exec_cost_bps_per_side": 1.4008749523161868,
+  "avg_delay_bps": 7.885941902698262,
+  "fees_paid": 0.17454272010573682,
+  "dividends_received": 26.544961113694864,
+  "good_faith_violations": 0,
+  "halted": false,
+  "halt_reasons": [],
+  "stop_rules": {
+   "max_drawdown": -0.24736948100787773,
+   "max_days_underwater": 1391,
+   "max_exec_cost_bps": 2.0,
+   "min_fills_for_cost_check": 20,
+   "action": "halt"
+  },
+  "tax": [
+   {
+    "year": 2025,
+    "short_term": -82.17147306494992,
+    "long_term": 0.0,
+    "dividends": 13.879046060467422,
+    "wash_disallowed": 242.88942323716873,
+    "loss_deducted": 82.17147306494992,
+    "carryforward": 0.0,
+    "estimated_tax": -15.99586716521887
+   },
+   {
+    "year": 2026,
+    "short_term": 77.48935840665135,
+    "long_term": 0.0,
+    "dividends": 12.66591505322744,
+    "wash_disallowed": 0.019326115010681835,
+    "loss_deducted": 0.0,
+    "carryforward": 0.0,
+    "estimated_tax": 18.947546107447412
+   }
+  ],
+  "h12_exec_cost_within_model": true
+ },
+ "C1_vol_overlay": {
+  "start": "2025-01-02",
+  "end": "2026-12-03",
+  "sessions": 482,
+  "initial_cash": 1000.0,
+  "ending_equity": 1123.7406577178426,
+  "ending_equity_spy": 1278.6666975582982,
+  "ending_equity_matched_blend": 1254.4912166677207,
+  "paper": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.06289246251366332,
+   "volatility": 0.12402094763906618,
+   "excess_sharpe": 0.25615946607474555,
+   "max_drawdown": -0.1242489453927964,
+   "drawdown_episode": {
+    "peak": "2025-02-19",
+    "trough": "2025-06-17",
+    "recovered": "2025-10-06"
+   }
+  },
+  "engine_same_decisions": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.06086469523528759,
+   "volatility": 0.12418334316476526,
+   "excess_sharpe": 0.24062307741148467,
+   "max_drawdown": -0.12595042916467158,
+   "drawdown_episode": {
+    "peak": "2025-02-19",
+    "trough": "2025-06-17",
+    "recovered": "2025-10-06"
+   }
+  },
+  "backtest_same_dates": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.06524473773184969,
+   "volatility": 0.12421153901786125,
+   "excess_sharpe": 0.2737580239867333,
+   "max_drawdown": -0.1259504291646717,
+   "drawdown_episode": {
+    "peak": "2025-02-19",
+    "trough": "2025-06-17",
+    "recovered": "2025-10-06"
+   }
+  },
+  "matched_blend": {
+   "start": "2025-01-02",
+   "end": "2026-12-03",
+   "years": 1.91,
+   "cagr": 0.12585121005664401,
+   "volatility": 0.15512684660384815,
+   "excess_sharpe": 0.6022404305077288,
+   "max_drawdown": -0.16636183075499567,
+   "drawdown_episode": {
+    "peak": "2025-02-19",
+    "trough": "2025-04-08",
+    "recovered": "2025-06-26"
+   }
+  },
+  "tracking_difference_annual": 0.0018895671973265006,
+  "tracking_error_annual": 0.0011519162164544939,
+  "fills": 491,
+  "missed_orders": 0,
+  "avg_exec_cost_bps_per_side": 1.016062313934797,
+  "max_exec_cost_bps_per_side": 1.382447002071273,
+  "avg_delay_bps": 4.514770212774656,
+  "fees_paid": 0.281419384745621,
+  "dividends_received": 25.335556401201426,
+  "good_faith_violations": 0,
+  "halted": false,
+  "halt_reasons": [],
+  "stop_rules": {
+   "max_drawdown": -0.17685027480778248,
+   "max_days_underwater": 901,
+   "max_exec_cost_bps": 2.0,
+   "min_fills_for_cost_check": 20,
+   "action": "halt"
+  },
+  "tax": [
+   {
+    "year": 2025,
+    "short_term": 2.335175470102186,
+    "long_term": 0.0,
+    "dividends": 13.59772197036937,
+    "wash_disallowed": 293.2251144206938,
+    "loss_deducted": 0.0,
+    "carryforward": 0.0,
+    "estimated_tax": 2.5533968989778866
+   },
+   {
+    "year": 2026,
+    "short_term": 91.10671998642499,
+    "long_term": 0.0,
+    "dividends": 11.737834430832057,
+    "wash_disallowed": 102.9061919711956,
+    "loss_deducted": 0.0,
+    "carryforward": 0.0,
+    "estimated_tax": 21.804153561638305
+   }
+  ],
+  "h12_exec_cost_within_model": true
+ }
+}

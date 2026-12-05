@@ -1,0 +1,77 @@
+{
+ "name": "c1_vol_overlay",
+ "strategy": "C1_vol_overlay",
+ "start": "2026-12-04",
+ "initial_cash": 1000.0,
+ "fractional": true,
+ "min_order_dollars": 1.0,
+ "cash_interest": true,
+ "stop": {
+  "max_drawdown": -0.1782607529713689,
+  "max_days_underwater": 901,
+  "max_exec_cost_bps": 2.0,
+  "min_fills_for_cost_check": 20,
+  "action": "halt"
+ },
+ "cash": 1000.0,
+ "positions": {},
+ "held_idx": [
+  2,
+  8,
+  1
+ ],
+ "last_target": {
+  "SPY": 0.0,
+  "XLB": 0.26666666666666666,
+  "XLE": 0.26666666666666666,
+  "XLF": 0.0,
+  "XLI": 0.0,
+  "XLK": 0.0,
+  "XLP": 0.0,
+  "XLU": 0.0,
+  "XLV": 0.26666666666666666,
+  "XLY": 0.0
+ },
+ "pending": [
+  {
+   "decision_date": "2026-12-04",
+   "ticker": "XLB",
+   "side": "buy",
+   "shares": 5.070672483227676,
+   "type": "market",
+   "limit": null,
+   "decision_price": 52.59000015258789,
+   "target_weight": 0.26666666666666666
+  },
+  {
+   "decision_date": "2026-12-04",
+   "ticker": "XLE",
+   "side": "buy",
+   "shares": 4.238859757009464,
+   "type": "market",
+   "limit": null,
+   "decision_price": 62.90999984741211,
+   "target_weight": 0.26666666666666666
+  },
+  {
+   "decision_date": "2026-12-04",
+   "ticker": "XLV",
+   "side": "buy",
+   "shares": 1.4384866740900095,
+   "type": "market",
+   "limit": null,
+   "decision_price": 185.3800048828125,
+   "target_weight": 0.26666666666666666
+  }
+ ],
+ "unsettled": [],
+ "funded_by_unsettled": {},
+ "last_date": "2026-12-04",
+ "peak_equity": 1000.0,
+ "days_underwater": 1,
+ "halted": false,
+ "halt_reasons": [],
+ "good_faith_violations": [],
+ "exec_cost_bps_sum": 0.0,
+ "n_fills": 0
+}

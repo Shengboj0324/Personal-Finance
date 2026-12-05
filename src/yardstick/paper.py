@@ -248,7 +248,7 @@ class PaperBook:
         # 3. settlement and cash yield
         self.s.unsettled = [[sd, a] for sd, a in self.s.unsettled if pd.Timestamp(sd) > d]
         self.s.funded_by_unsettled = {t: sd for t, sd in self.s.funded_by_unsettled.items() if pd.Timestamp(sd) > d}
-        if self.s.cash_interest:
+        if self.s.cash_interest and self.s.last_date is not None:   # funded at the first close: no interest that day
             cr = data.adj.cash_return.get(d, 0.0)
             if np.isfinite(cr) and self.s.cash > 0:
                 self.s.cash *= 1.0 + float(cr)

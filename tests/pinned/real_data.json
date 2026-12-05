@@ -925,7 +925,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 476
    },
    "SPY": {
     "abs_daily_move_gt_25pct": 0,
@@ -933,7 +934,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLB": {
     "abs_daily_move_gt_25pct": 0,
@@ -941,7 +943,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLE": {
     "abs_daily_move_gt_25pct": 0,
@@ -949,7 +952,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLF": {
     "abs_daily_move_gt_25pct": 0,
@@ -957,7 +961,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLI": {
     "abs_daily_move_gt_25pct": 0,
@@ -965,7 +970,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLK": {
     "abs_daily_move_gt_25pct": 0,
@@ -973,7 +979,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLP": {
     "abs_daily_move_gt_25pct": 0,
@@ -981,7 +988,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLU": {
     "abs_daily_move_gt_25pct": 0,
@@ -989,7 +997,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLV": {
     "abs_daily_move_gt_25pct": 0,
@@ -997,7 +1006,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    },
    "XLY": {
     "abs_daily_move_gt_25pct": 0,
@@ -1005,7 +1015,8 @@
     "high_below_low": 0,
     "last": "2026-12-03",
     "nan_inside": 0,
-    "nonpositive": 0
+    "nonpositive": 0,
+    "stale_runs_3plus": 0
    }
   }
  },

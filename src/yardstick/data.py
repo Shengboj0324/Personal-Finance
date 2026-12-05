@@ -170,9 +170,12 @@ def validate(panel: dict[str, pd.DataFrame]) -> dict:
         close = live["Close"]
         big = int((close.pct_change().abs() > 0.25).sum())
         hl = int((live["High"] < live["Low"]).sum())
+        # stale prints: the close unchanged for 3+ sessions in a row
+        same = close.diff().eq(0)
+        stale = int((same & same.shift(1, fill_value=False) & same.shift(2, fill_value=False)).sum())
         issues[name] = {"first": str(live.index[0].date()), "last": str(live.index[-1].date()),
                         "nan_inside": n_nan_inside, "nonpositive": n_nonpos,
-                        "abs_daily_move_gt_25pct": big, "high_below_low": hl}
+                        "abs_daily_move_gt_25pct": big, "high_below_low": hl, "stale_runs_3plus": stale}
     return issues
 
 

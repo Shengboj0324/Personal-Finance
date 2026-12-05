@@ -20,6 +20,25 @@ from . import config
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def log_run_trials(result: dict) -> None:
+    """Record every configuration the yardstick run evaluated in the 'etf_rules' family."""
+    from dataclasses import asdict
+    from .registry import TrialRegistry
+    from .robustness import NEIGHBOURHOOD
+    from .validation import parameter_neighbourhood
+    reg = TrialRegistry()
+    h = result["meta"]["data_hash"]
+    p = result["primary"]
+    reg.record("etf_rules", "PRIMARY", asdict(config.PRIMARY) | {"name": None}, p["verdict"], h, kind="confirmatory")
+    for a, row in zip(config.ABLATIONS, result["ablations"]):
+        reg.record("etf_rules", a.name, asdict(a) | {"name": None}, row["verdict"], h, kind="ablation")
+    for r in parameter_neighbourhood(config.PRIMARY, NEIGHBOURHOOD):
+        reg.record("etf_rules", r.name, asdict(r) | {"name": None},
+                   {"meets_target": p.get("robustness", {}).get("neighbourhood", {}).get(r.name)}, h, kind="exploratory")
+    for k, c in result.get("candidates", {}).items():
+        reg.record("etf_rules", k, {"candidate": k}, c["verdict"], h, kind="confirmatory")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="yardstick")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -32,6 +51,7 @@ def main(argv=None) -> int:
     r.add_argument("--samples", type=int, default=config.BOOTSTRAP_SAMPLES)
     r.add_argument("--no-candidates", action="store_true")
     r.add_argument("--synthetic", action="store_true")
+    r.add_argument("--no-log", action="store_true", help="do not append to the trial registry")
     sub.add_parser("fingerprint")
 
     p = sub.add_parser("paper", help="paper-trading books (simulation only)")
@@ -43,10 +63,11 @@ def main(argv=None) -> int:
     pi.add_argument("--start", required=True)
     pi.add_argument("--cash", type=float, default=1000.0)
     pi.add_argument("--whole-shares", action="store_true")
-    pi.add_argument("--cache", default="data/cache", type=Path)
+    pi.add_argument("--cache", default="data/live_cache", type=Path)
     pr = psub.add_parser("run")
     pr.add_argument("--root", default="paper/live", type=Path)
-    pr.add_argument("--cache", default="data/cache", type=Path)
+    pr.add_argument("--cache", default="data/live_cache", type=Path,
+                    help="kept separate from data/cache so the frozen research data (and its pins) never change")
     pr.add_argument("--refresh", action="store_true")
     pr.add_argument("--notify", action="store_true", help="macOS notification on alerts")
     pr.add_argument("--snapshots", default="data/snapshots", type=Path)
@@ -87,6 +108,8 @@ def main(argv=None) -> int:
         md = synthetic_market(2500) if a.synthetic else load_market_data(a.cache, refresh=a.refresh, end=a.end)
         result = run_all(md, samples=a.samples, with_candidates=not a.no_candidates)
         paths = write_outputs(result, a.out)
+        if not a.synthetic and not a.no_log:
+            log_run_trials(result)
         v = result["primary"]["verdict"]
         print(f"PRIMARY pre-registered target met: {v['meets_preregistered_target']} "
               f"(drawdown gap {v['max_drawdown_gap']:+.3f}, Sharpe gap {v['sharpe_gap']:+.3f})")

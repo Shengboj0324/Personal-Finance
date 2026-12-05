@@ -9,7 +9,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLB": {
         "first": "1998-12-22",
@@ -17,7 +18,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLE": {
         "first": "1998-12-22",
@@ -25,7 +27,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLF": {
         "first": "1998-12-22",
@@ -33,7 +36,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLI": {
         "first": "1998-12-22",
@@ -41,7 +45,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLK": {
         "first": "1998-12-22",
@@ -49,7 +54,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLP": {
         "first": "1998-12-22",
@@ -57,7 +63,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLU": {
         "first": "1998-12-22",
@@ -65,7 +72,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLV": {
         "first": "1998-12-22",
@@ -73,7 +81,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "XLY": {
         "first": "1998-12-22",
@@ -81,7 +90,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 0
       },
       "BIL": {
         "first": "2007-05-30",
@@ -89,7 +99,8 @@
         "nan_inside": 0,
         "nonpositive": 0,
         "abs_daily_move_gt_25pct": 0,
-        "high_below_low": 0
+        "high_below_low": 0,
+        "stale_runs_3plus": 476
       }
     },
     "data_hash": "1a5a4b1a9145c9bf",
@@ -100,7 +111,7 @@
     },
     "dtb3_last": "2026-12-02",
     "primary_fingerprint": "901e2d9b08ab3e34",
-    "run_utc": "2026-12-05T09:33:05+00:00",
+    "run_utc": "2026-12-05T09:41:04+00:00",
     "primary_rule": {
       "name": "PRIMARY",
       "universe": [

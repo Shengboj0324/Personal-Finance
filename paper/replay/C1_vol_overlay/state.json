@@ -1,0 +1,50 @@
+{
+ "name": "C1_vol_overlay",
+ "strategy": "C1_vol_overlay",
+ "start": "2025-01-02",
+ "initial_cash": 1000.0,
+ "fractional": true,
+ "min_order_dollars": 1.0,
+ "cash_interest": true,
+ "stop": {
+  "max_drawdown": -0.17685027480778248,
+  "max_days_underwater": 901,
+  "max_exec_cost_bps": 2.0,
+  "min_fills_for_cost_check": 20,
+  "action": "halt"
+ },
+ "cash": 339.4626966232655,
+ "positions": {
+  "XLE": 4.134875838826382,
+  "XLV": 1.4313723950229835,
+  "XLP": 2.870551992094695
+ },
+ "held_idx": [
+  2,
+  8,
+  6
+ ],
+ "last_target": {
+  "SPY": 0.0,
+  "XLB": 0.0,
+  "XLE": 0.23333333333333334,
+  "XLF": 0.0,
+  "XLI": 0.0,
+  "XLK": 0.0,
+  "XLP": 0.23333333333333334,
+  "XLU": 0.0,
+  "XLV": 0.23333333333333334,
+  "XLY": 0.0
+ },
+ "pending": [],
+ "unsettled": [],
+ "funded_by_unsettled": {},
+ "last_date": "2026-12-03",
+ "peak_equity": 1221.2879624830216,
+ "days_underwater": 24,
+ "halted": false,
+ "halt_reasons": [],
+ "good_faith_violations": [],
+ "exec_cost_bps_sum": 498.88659614198565,
+ "n_fills": 491
+}

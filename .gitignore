@@ -7,3 +7,7 @@ __pycache__/
 # Downloaded market data is cached locally and never committed (vendor terms).
 data/cache/
 results/*.csv
+data/snapshots/
+ops/*.log
+data/live_cache/
+ops/*.plist

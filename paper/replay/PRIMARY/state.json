@@ -1,0 +1,50 @@
+{
+ "name": "PRIMARY",
+ "strategy": "PRIMARY",
+ "start": "2025-01-02",
+ "initial_cash": 1000.0,
+ "fractional": true,
+ "min_order_dollars": 1.0,
+ "cash_interest": true,
+ "stop": {
+  "max_drawdown": -0.24736948100787773,
+  "max_days_underwater": 1391,
+  "max_exec_cost_bps": 2.0,
+  "min_fills_for_cost_check": 20,
+  "action": "halt"
+ },
+ "cash": 0.0,
+ "positions": {
+  "XLE": 5.761033898303377,
+  "XLV": 1.9636942983037402,
+  "XLP": 3.991024655222504
+ },
+ "held_idx": [
+  2,
+  8,
+  6
+ ],
+ "last_target": {
+  "SPY": 0.0,
+  "XLB": 0.0,
+  "XLE": 0.3333333333333333,
+  "XLF": 0.0,
+  "XLI": 0.0,
+  "XLK": 0.0,
+  "XLP": 0.3333333333333333,
+  "XLU": 0.0,
+  "XLV": 0.3333333333333333,
+  "XLY": 0.0
+ },
+ "pending": [],
+ "unsettled": [],
+ "funded_by_unsettled": {},
+ "last_date": "2026-12-03",
+ "peak_equity": 1172.1230177576917,
+ "days_underwater": 24,
+ "halted": false,
+ "halt_reasons": [],
+ "good_faith_violations": [],
+ "exec_cost_bps_sum": 102.87924896715958,
+ "n_fills": 95
+}

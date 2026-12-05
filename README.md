@@ -1,103 +1,129 @@
-# Personal-Finance: research dossier and ETF yardstick
+# Personal-Finance: quant research dossier, frozen ETF yardstick, hypothesis tests and paper trading
 
-- `reports/`, `research_notes/`: the research-phase dossier and its source notes.
-- `src/yardstick/`: a frozen, long-only US ETF baseline and the evaluation harness every later algorithm must clear.
+A research codebase for a ~$1,000 long-only US ETF account. It turns the research dossier (`reports/`) into tested code:
 
-## Yardstick in one paragraph
+- a frozen, pre-registered baseline;
+- the dossier's evaluation standards;
+- pre-registered tests of the dossier's hypotheses on real data;
+- a paper-trading book that trades like a small cash account, run by a daily watcher.
 
-A slow trend-and-momentum rule over SPY and the nine original sector SPDRs works as follows:
+**Nothing here connects to a broker or places real orders.** The results are simulations, not investment advice.
 
-- **Signal:** each day at the close, it picks up to three ETFs that are above their 200-day average and have positive 12-1 momentum.
-- **Execution:** it trades at the next open, paying 2 bp per side.
-- **Comparison:** it is measured against a SPY/cash blend holding the same average equity weight.
+Every dossier requirement is mapped to its code and tests, or to a stated reason it is not done, in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
-The rule, costs, cash proxy and the success target were committed before the first real-data run; see [PREREGISTRATION.md](PREREGISTRATION.md). This is a measuring stick, not a recommendation to trade.
+## Layout
 
-## Run it
+| Path | What it is |
+|---|---|
+| `reports/`, `research_notes/` | The research dossier and its source notes |
+| `PREREGISTRATION.md`, `prereg/` | Pre-registrations, committed before each real-data run |
+| `src/yardstick/` | The package (modules below) |
+| `tests/` | 119 tests: unit, independent cross-checks, pinned regressions, data cross-checks |
+| `results/` | Yardstick report, hypothesis report (`results/hypotheses/`), economics |
+| `paper/replay/` | Paper books replayed day by day over 2025-01-02 to 2026-12-03 |
+| `paper/live/` | The forward paper record (started at the 2026-12-04 close) |
+| `research_log/trials.jsonl` | Append-only log of every configuration evaluated (feeds the deflated Sharpe) |
+| `ops/com.yardstick.watcher.plist` | launchd job for the daily watcher, generated per machine by `yardstick paper plist` (not committed, not installed) |
+| `docs/TRACEABILITY.md` | Dossier requirement → code → test matrix |
+
+### Modules
+
+| Module | Purpose |
+|---|---|
+| `config` | Frozen `PRIMARY` rule and fingerprint, ablations, candidate settings |
+| `data` | Yahoo/FRED loaders, total-return adjustment, cash series, validation, cash dividends, volume, point-in-time snapshots |
+| `signals`, `engine`, `evaluate`, `metrics`, `bootstrap` | Next-open backtest engine, matched blend, metrics panel, block bootstrap |
+| `stats` | Lo Sharpe inference, PSR/DSR, MinTRL/MinBTL, PBO (CSCV), Holm/BH/BY, Harvey-Liu haircut, Reality Check, SPA, Romano-Wolf, Newey-West |
+| `validation` | Chronological split, walk-forward, purged/embargoed K-fold, CPCV, extra-lag, placebo, neighbourhood, drop-one |
+| `robustness`, `rubric` | Robustness panel and the go / inconclusive / falsified rubric |
+| `registry` | Trial registry, provenance, pre-registration template |
+| `costs`, `tax` | Spreads, square-root impact, dated SEC §31 and FINRA TAF schedules, settlement cycles; FIFO tax lots with wash sales |
+| `paper`, `watcher`, `replay` | Paper book, daily watcher (idempotent catch-up, heartbeat, alerts, backups, launchd), historical replay |
+| `candidates/` | C1 HAR/GARCH volatility, C2 long-only cointegrated pairs, C3 Ledoit-Wolf shrinkage |
+| `hypotheses`, `french` | Calibration and H1–H5, H8 baseline, H11 on Ken French data and ETFs |
+| `edgar`, `economics` | Point-in-time XBRL fundamentals; Section 9 arithmetic |
+
+## Setup
+
+The project folder sits on an iCloud-synced Desktop. macOS evicts synced files to save space, which makes imports hang, so keep the environment **outside** the synced folder:
 
 ```bash
-python3.11 -m venv .venv
-.venv/bin/pip install -e ".[dev,yahoo]"
-.venv/bin/python -m pytest
-.venv/bin/python -m yardstick run --refresh     # downloads prices + FRED DTB3 into data/cache/
+python3.11 -m venv ~/.venvs/yardstick
 ```
 
-If `python -m yardstick` reports `No module named yardstick`, macOS has marked the editable install's `.pth` file hidden, and Python 3.11 skips hidden `.pth` files. Prefix the command with `PYTHONPATH=src`. The tests do not need this, because pytest adds `src` itself.
+```bash
+~/.venvs/yardstick/bin/pip install -r requirements.lock && ~/.venvs/yardstick/bin/pip install -e ".[dev,yahoo]"
+```
 
-Outputs go to `results/`: `report.md`, `summary.json`, and `daily_returns.csv` (not committed). Run without `--refresh` to reuse the cache.
+```bash
+~/.venvs/yardstick/bin/python -m pytest
+```
 
-To dry-run without network, use `yardstick run --synthetic`.
+Prefix commands with `PYTHONPATH=src` if `python -m yardstick` reports `No module named yardstick`. This happens when macOS has hidden the editable install's `.pth` file.
 
-**Data source.** Yahoo Finance via the unofficial `yfinance` client. Yahoo's terms restrict automated collection, so the cache stays local and is never committed. You can supply prices from any other vendor instead: put per-ticker CSVs (`Date,Open,High,Low,Close,Adj Close`) in `data/cache/`, add the BIL CSV and FRED's `DTB3.csv`, and run without `--refresh`.
+### Data
 
-## Rules the harness enforces
+Prices come from Yahoo through the unofficial `yfinance` client. Yahoo restricts automated collection, so all downloaded data stays in local, git-ignored caches. Other data comes from FRED and the Ken French Data Library.
 
-| Rule | Where |
+| Cache | Purpose |
 |---|---|
-| Signals at the close of t use prices through t; fills at the open of t+1; the overnight gap belongs to the old weights | `engine.py`, `signals.py`; tests `test_targets_use_only_past_prices`, `test_overnight_gap_belongs_to_old_weights` |
-| Long only, weights sum ≤ 1, no leverage, no name above 50% | `signals.check_targets`, called by the engine |
-| 2 bp on every dollar bought or sold | `engine.py`; `test_cost_is_two_bp_per_side` |
-| Cash: BIL after 2007-05-30, lagged DTB3 before | `data.build_cash_returns`; `test_cash_uses_lagged_tbill_then_bil` |
-| `PRIMARY` frozen; ablations reported but never substituted | `config.PRIMARY_FINGERPRINT`; `test_primary_is_frozen` |
-| Required metrics and a block-bootstrap range on the Sharpe gap | `metrics.py`, `bootstrap.py`, `evaluate.py` |
+| `data/cache/` | Frozen research data. Its hash pins the real-data regression test |
+| `data/live_cache/` | Refreshed daily by the watcher |
 
-## Tests (38)
+## Commands
 
-| File | What it checks |
+| Command | What it does |
 |---|---|
-| `tests/test_yardstick.py` | Unit tests: no look-ahead, fill timing, costs, cash switch-over, constraints, the frozen rule, matched blend, bootstrap, candidate constraints. |
-| `tests/test_crosscheck.py` | Independent implementations, each of which agrees to about 1e-10. See the cross-checks below. |
-| `tests/test_pinned.py` | Regression pins. A synthetic run is pinned (always checked). The real-data run is pinned in `tests/pinned/real_data.json`, checked only when the local cache has the same data hash (`1a5a4b1a9145c9bf`). Regenerate pins on purpose with `tests/pinned/regenerate.py`. |
-| `tests/test_data_crosscheck.py` | Yahoo data against FRED, from the local cache. SPY price return tracks the S&P 500 index within 0.6% a year, the dividend adjustment adds 0.8–3% a year, and BIL tracks the average 3-month T-bill yield within 0.8% a year. Set `YARDSTICK_NETWORK=1` to fetch FRED `SP500`. |
+| `yardstick run` | Frozen PRIMARY vs the matched blend, ablations, candidates and the robustness panel → `results/report.md` |
+| `yardstick hypotheses` | Calibration, H1–H5, H8 baseline and H11 → `results/hypotheses/REPORT.md` |
+| `yardstick paper replay --start 2025-01-02` | Day-by-day paper trading on real history → `paper/replay/REPORT.md` |
+| `yardstick paper init --name NAME --strategy PRIMARY --start DATE` | Create a paper book. Stop rules are fixed from data before DATE |
+| `yardstick paper run --refresh [--notify]` | The daily watcher: refresh, snapshot, step all books, status, alerts |
+| `yardstick paper plist` | Write the launchd job (install it yourself; see below) |
+| `yardstick economics` | Section 9 arithmetic → `results/economics.md` |
+| `yardstick backup --to /Volumes/External` | Copy records with a checksum manifest and verify them |
+| `yardstick prereg NAME` | Start a 10-field pre-registration |
 
-Cross-checks in `tests/test_crosscheck.py`:
+To schedule the watcher on weekdays at 18:15 local time, install the generated job yourself:
 
-- The engine against a separate share-and-dollar simulator. Mutation checks confirmed it catches a 1 bp cost change and a same-day fill.
-- Ledoit-Wolf against scikit-learn.
-- The HAR fit against statsmodels OLS.
-- Garman-Klass against a hand calculation.
-- The size and power of the Engle-Granger test.
-- The metrics against plain pandas formulas.
-- The bootstrap's block length.
+```bash
+cp ops/com.yardstick.watcher.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.yardstick.watcher.plist
+```
 
-## Candidate algorithms (`src/yardstick/candidates/`)
+If the Mac is asleep at that time, launchd runs the job on wake, and the watcher back-fills any missed sessions. Commit `paper/live/` periodically to keep the forward record in git.
 
-Each candidate is judged against its own matched blend (the same bar as PRIMARY) and against PRIMARY on common dates.
+## Results so far (data through 2026-12-03)
 
-| Module | What it does |
+**Yardstick** (`results/report.md`):
+
+- **Pre-registered target:** PRIMARY met its point-estimate target. Max drawdown was −37.8% vs −49.5% for the matched blend, and the Sharpe gap was −0.10.
+- **Rubric verdict: inconclusive.**
+  - Deflated Sharpe is 0.41 against the 0.95 threshold.
+  - PBO is 0.20.
+  - The target survives an extra bar of lag and 2× costs.
+  - 35% of placebo books with random names do as well, so much of the effect comes from the cash timing, not the ETF selection.
+- **C1 (HAR volatility overlay) is the best candidate, also inconclusive.** DSR is 0.66 and PBO 0.30.
+
+**Hypotheses** (`results/hypotheses/REPORT.md`, pre-registered in `prereg/hypotheses_2026-12.md`):
+
+- **Calibration passes.** UMD, HML and RMW are rebuilt exactly from the French portfolios.
+- **H1 profitability tilt: inconclusive.** +0.59% a year over the market (t 1.2), absorbed by RMW.
+- **H2 composite: falsified.** PBO is 0.60.
+- **H3 1926+ trend overlay: falsified** under the pre-registered robustness rule, because its drawdown edge depends on 1929–32.
+- **H4 volatility timing: falsified** at the 95% bar, with a higher Sharpe in 85–90% of resamples.
+- **H5 risk-based allocation: falsified.** No significant edge over 1/N.
+- **H11:** value- vs equal-weighting changes the 2023–26 conclusions materially.
+
+**Paper replay, 2025-01-02 to 2026-12-03** (`paper/replay/REPORT.md`):
+
+| Starting with $1,000 | Ending value |
 |---|---|
-| `realized_vol.py` | Next-day SPY variance forecasts: naive, EWMA and walk-forward HAR-RV, using a range-based realised-variance proxy. Includes QLIKE and Mincer-Zarnowitz evaluation, plus a 15%-volatility-target overlay on PRIMARY. |
-| `pairs.py` | Engle-Granger cointegration over 45 ETF pairs on rolling formation windows. It trades long-only, buying only the cheap leg, and records how many pairs pass the test compared with chance. |
-| `shrinkage.py` | Ledoit-Wolf covariance shrinkage. It splits PRIMARY's equity sleeve by minimum variance, and runs an out-of-sample test of sample versus shrunk covariance. |
+| PRIMARY | $1,086 |
+| C1 | $1,124 |
+| SPY | $1,279 |
+| Matched blend | about $1,255–1,275 |
 
-## Results of the first run (data through 2026-12-03)
+- **Execution cost:** about 1 bp per side, inside the 2 bp model, so H12 holds in simulation.
+- **Wash sales:** frequent when the rule re-enters a position within 30 days.
 
-Full tables are in [results/report.md](results/report.md). Evaluation window: 1999-12-23 to 2026-12-03.
-
-| | CAGR | Vol | Excess Sharpe | Max DD | Avg equity |
-|---|---|---|---|---|---|
-| PRIMARY | 5.2% | 14.1% | 0.30 | −37.8% | 86% |
-| Matched SPY/cash blend | 7.4% | 16.5% | 0.40 | −49.5% | 86% |
-| SPY buy and hold | 8.1% | 19.3% | 0.40 | −55.2% | 100% |
-
-**PRIMARY met the pre-registered target, but the evidence is weak.**
-
-- **Point estimates:**
-  - drawdown 11.7 points shallower;
-  - Sharpe 0.10 below the blend, inside the allowed 0.20.
-- **Bootstrap (2,000 resamples):**
-  - the drawdown advantage appears in only 56% of resamples;
-  - the Sharpe gap clears −0.20 in 75% of resamples;
-  - the 5–95% range of the Sharpe gap is −0.34 to +0.13.
-- **What drives it:** the 2000–02 and 2008 bear markets. After 2010, PRIMARY trailed the blend on both CAGR and Sharpe.
-
-**Candidates:**
-
-- **C1, HAR volatility overlay.** This is the only candidate that improved on PRIMARY on common dates (2001 onward):
-  - max DD −18.7% vs −28.9%;
-  - Sharpe +0.06 at the median;
-  - the shallower drawdown appears in 99% of resamples.
-
-  The HAR model also beat EWMA and the naive forecast out of sample. Even so, this is one pre-specified test, not a proven edge.
-- **C2, long-only pairs.** Failed. Pairs passed the cointegration test about as often as chance predicts (3.4 vs 2.25 of 45), and the book underperformed its blend.
-- **C3, Ledoit-Wolf sleeve.** No improvement on PRIMARY. Shrinkage is light with 10 ETFs and 252 days of data, and it did not lower realised minimum-variance volatility out of sample.
+**What this means:** none of the strategies has shown an edge that clears the dossier's evidence bar. The project's value so far is a tested research and paper-trading pipeline, not a profitable system.

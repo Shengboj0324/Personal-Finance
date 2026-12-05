@@ -424,7 +424,8 @@ def h5(md: MarketData, reg: TrialRegistry, log: bool) -> dict:
     names = [m for m in methods if m != "equal"]
     better_both = [m for m in names if table[m]["excess_sharpe"] > table["equal"]["excess_sharpe"]
                    and table[m]["max_drawdown"] > table["equal"]["max_drawdown"]]
-    ev = Evidence(net_excess_return=max(table[m]["cagr"] for m in names) - table["equal"]["cagr"],
+    cash_cagr = float((1 + cash).prod() ** (252 / len(cash)) - 1)
+    ev = Evidence(net_excess_return=max(table[m]["cagr"] for m in names) - cash_cagr,   # vs T-bills
                   primary_metric_passed=bool(spa["p_value"] < 0.05 and better_both), dsr=None, pbo=None,
                   notes=["primary metric: SPA p < 0.05 against 1/N and better Sharpe and drawdown"])
     return {"table": table, "spa": spa, "romano_wolf_rejected": [names[i] for i in rw["rejected"]],

@@ -208,3 +208,17 @@ def test_snapshot_detects_vendor_revisions(tmp_path):
     assert json.loads((snap / "MANIFEST.json").read_text())["files"]["SPY.csv"]["rows"] == 2
     pd.DataFrame({"Date": ["2026-01-02", "2026-01-05"], "Close": [1.0, 2.5]}).to_csv(cache / "SPY.csv", index=False)
     assert revisions_since(snap, cache) == {"SPY": 1}
+
+
+def test_first_day_has_no_interest_and_starts_at_initial_cash(tmp_path, data):
+    b = _book(tmp_path, data, "first")
+    b.step(data, data.index[400])
+    assert b.equity_curve()["equity"].iloc[0] == pytest.approx(1000.0)
+
+
+def test_validate_flags_stale_prices():
+    from yardstick.data import validate
+    idx = pd.bdate_range("2026-01-01", periods=8)
+    df = pd.DataFrame({"Open": 1.0, "High": 1.0, "Low": 1.0, "Close": [1, 2, 2, 2, 2, 3, 4, 5.0],
+                       "Adj Close": 1.0}, index=idx)
+    assert validate({"X": df})["X"]["stale_runs_3plus"] == 1
