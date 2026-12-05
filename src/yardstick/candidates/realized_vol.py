@@ -137,3 +137,58 @@ def forecast_har_last(rv: pd.Series, min_train: int = config.HAR_MIN_TRAIN,
     beta, *_ = np.linalg.lstsq(A, b, rcond=None)
     sigma2 = float(np.var(b - A @ beta, ddof=A.shape[1]))
     return float(np.exp(Xa[t] @ beta + 0.5 * sigma2))
+
+
+# ---------------------------------------------------------------------------
+# GARCH(1,1) baseline (dossier: "GARCH(1,1) and HAR-RV are the baselines to beat")
+# ---------------------------------------------------------------------------
+def _garch_filter(eps: np.ndarray, omega: float, alpha: float, beta: float) -> np.ndarray:
+    """sigma2[t] = variance of eps[t] given information through t-1; sigma2[0] = sample variance."""
+    s2 = np.empty(len(eps))
+    s2[0] = eps.var()
+    for t in range(1, len(eps)):
+        s2[t] = omega + alpha * eps[t - 1] ** 2 + beta * s2[t - 1]
+    return s2
+
+
+def fit_garch(returns: np.ndarray) -> dict:
+    """Gaussian quasi-MLE of a constant-mean GARCH(1,1) (returns in decimals)."""
+    from scipy.optimize import minimize
+    r = np.asarray(returns, float)
+    mu0, v = r.mean(), r.var()
+
+    def nll(p):
+        mu, omega, alpha, beta = p
+        if omega <= 0 or alpha < 0 or beta < 0 or alpha + beta >= 0.9999:
+            return 1e10
+        eps = r - mu
+        s2 = _garch_filter(eps, omega, alpha, beta)
+        return 0.5 * np.sum(np.log(2 * np.pi * s2) + eps ** 2 / s2)
+
+    x0 = [mu0, v * 0.05, 0.08, 0.90]
+    res = minimize(nll, x0, method="Nelder-Mead", options={"maxiter": 4000, "xatol": 1e-10, "fatol": 1e-8})
+    mu, omega, alpha, beta = res.x
+    return {"mu": float(mu), "omega": float(omega), "alpha": float(alpha), "beta": float(beta),
+            "loglik": float(-res.fun), "converged": bool(res.success)}
+
+
+def forecast_garch(md: MarketData, ticker: str = config.BENCHMARK, min_train: int = config.HAR_MIN_TRAIN,
+                   refit_every: int = 252) -> pd.Series:
+    """Walk-forward one-day-ahead variance of close-to-close log returns; indexed by forecast date t."""
+    r = np.log(md.close[ticker]).diff()
+    valid = r.dropna()
+    vals = valid.to_numpy()
+    n = len(vals)
+    fc = np.full(n, np.nan)
+    params, s2_t = None, None
+    for t in range(min_train, n):
+        if params is None or (t - min_train) % refit_every == 0:
+            params = fit_garch(vals[:t + 1])           # uses returns through t only
+            eps = vals[: t + 1] - params["mu"]
+            s2_t = _garch_filter(eps, params["omega"], params["alpha"], params["beta"])[t]
+        else:                                          # advance the filter one day with fixed parameters
+            e_prev = vals[t - 1] - params["mu"]
+            s2_t = params["omega"] + params["alpha"] * e_prev ** 2 + params["beta"] * s2_t
+        e_t = vals[t] - params["mu"]
+        fc[t] = params["omega"] + params["alpha"] * e_t ** 2 + params["beta"] * s2_t
+    return pd.Series(fc, index=valid.index, name="garch").reindex(md.index)
