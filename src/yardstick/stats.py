@@ -179,6 +179,47 @@ def newey_west_tstat(x: np.ndarray, lags: int | None = None) -> float:
     return float(x.mean() / math.sqrt(s / n))
 
 
+def diebold_mariano(loss_a: np.ndarray, loss_b: np.ndarray, h: int = 1, lags: int | None = None,
+                    hln: bool = True, margin: float = 1.0) -> dict:
+    """Diebold-Mariano (1995) test of equal predictive accuracy on d_t = L_a,t - margin * L_b,t.
+
+    The long-run variance of d is the Bartlett-kernel (Newey-West) HAC estimate
+    with ``lags`` lags (default ``newey_west_lags(n)``). With ``hln`` the
+    statistic gets the Harvey, Leybourne & Newbold (1997) small-sample factor
+    sqrt((n + 1 - 2h + h(h-1)/n) / n) and is referred to Student-t with n - 1
+    degrees of freedom; otherwise to the standard normal.
+
+    ``margin`` > 1 turns it into a non-inferiority test: ``p_less`` < alpha
+    rejects "L_a is worse than margin * L_b" in favour of "A is within the margin".
+
+    Returns the statistic, ``p_less`` (H1: mean d < 0, A more accurate),
+    ``p_greater`` (H1: mean d > 0, B more accurate) and the two-sided p-value.
+    """
+    a = np.asarray(loss_a, float)
+    b = np.asarray(loss_b, float)
+    if a.shape != b.shape:
+        raise ValueError("loss arrays differ in shape")
+    d = a - margin * b
+    if not np.all(np.isfinite(d)):
+        raise ValueError("losses must be finite; align and drop missing values first")
+    n = len(d)
+    lags = newey_west_lags(n) if lags is None else int(lags)
+    u = d - d.mean()
+    lrv = float(np.dot(u, u)) / n
+    for k in range(1, lags + 1):
+        lrv += 2.0 * (1.0 - k / (lags + 1.0)) * float(np.dot(u[k:], u[:-k])) / n
+    stat = float(d.mean() / math.sqrt(lrv / n))
+    if hln:
+        stat *= math.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+        cdf = lambda x: float(sps.t.cdf(x, df=n - 1))  # noqa: E731
+    else:
+        cdf = lambda x: float(sps.norm.cdf(x))  # noqa: E731
+    p_less = cdf(stat)
+    return {"stat": stat, "mean_diff": float(d.mean()), "p_less": p_less, "p_greater": 1.0 - p_less,
+            "p_two_sided": float(2.0 * min(p_less, 1.0 - p_less)), "n": n, "lags": lags, "hln": hln,
+            "margin": margin}
+
+
 # ---------------------------------------------------------------------------
 # Multiple testing
 # ---------------------------------------------------------------------------

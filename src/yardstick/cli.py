@@ -4,6 +4,7 @@
     yardstick fingerprint              PRIMARY's frozen fingerprint
     yardstick paper init|run|replay|status|plist
     yardstick hypotheses               H1-H5, H8 baselines, H11, calibration -> results/hypotheses/
+    yardstick h8                       H8: zero-shot TSFM vs HAR-RV -> results/hypotheses/H8_tsfm.md
     yardstick economics                dossier Section 9 arithmetic -> results/economics.md
     yardstick backup --to DIR          copy irreplaceable records with a checksum manifest
     yardstick prereg NAME              write a pre-registration template to prereg/
@@ -100,6 +101,12 @@ def main(argv=None) -> int:
     h.add_argument("--out", default="results/hypotheses", type=Path)
     h.add_argument("--no-log", action="store_true", help="do not append to the trial registry")
 
+    h8 = sub.add_parser("h8", help="H8: zero-shot TSFM vs HAR-RV (needs torch and chronos-forecasting)")
+    h8.add_argument("--cache", default="data/cache", type=Path)
+    h8.add_argument("--out", default="results/hypotheses", type=Path)
+    h8.add_argument("--model-dir", default=None, type=Path)
+    h8.add_argument("--no-log", action="store_true", help="do not append to the trial registry")
+
     e = sub.add_parser("economics")
     e.add_argument("--out", default="results/economics.md", type=Path)
 
@@ -168,6 +175,13 @@ def main(argv=None) -> int:
         from .hypotheses import run_hypotheses
         run_hypotheses(a.cache, a.out, log_trials=not a.no_log)
         print((a.out / "REPORT.md").read_text())
+        return 0
+
+    if a.cmd == "h8":
+        from .candidates import tsfm
+        pred = tsfm.chronos_predictor(a.model_dir) if a.model_dir else None
+        res = tsfm.run_h8(a.cache, a.out, log_trials=not a.no_log, predictor=pred)
+        print(tsfm.render(res))
         return 0
 
     if a.cmd == "economics":
