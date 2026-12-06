@@ -137,29 +137,29 @@ Out-of-sample next-day variance forecasts for SPY, 2001-01-02 to 2026-12-02 (651
 
 | Series | CAGR | Volatility | Excess Sharpe | Max drawdown | Avg equity weight | One-way turnover / yr |
 |---|---|---|---|---|---|---|
-| Candidate | 2.3% | 11.2% | 0.09 | -37.2% | 33% | 260% |
-| Its matched blend | 4.2% | 6.2% | 0.39 | -21.0% | 33% | 5% |
+| Candidate | 3.2% | 11.4% | 0.17 | -37.2% | 34% | 238% |
+| Its matched blend | 4.2% | 6.3% | 0.39 | -21.5% | 34% | 5% |
 | PRIMARY, same dates | 5.2% | 14.1% | 0.30 | -37.8% | 86% | 591% |
 
-Against its matched blend: shallower max drawdown: **no** (gap -16.2%); Sharpe gap -0.30 (within -0.20: **no**); pre-registered target met: **no**
+Against its matched blend: shallower max drawdown: **no** (gap -15.7%); Sharpe gap -0.22 (within -0.20: **no**); pre-registered target met: **no**
 
 Stationary block bootstrap vs matched blend: 2000 resamples, mean block 63 days, seed 20261204.
 
 | Gap (strategy minus comparison) | p5 | p25 | p50 | p75 | p95 |
 |---|---|---|---|---|---|
-| Excess Sharpe | -0.55 | -0.40 | -0.30 | -0.20 | -0.04 |
-| Max drawdown (positive = shallower) | -38.9% | -27.1% | -21.6% | -13.3% | -5.1% |
+| Excess Sharpe | -0.47 | -0.32 | -0.22 | -0.11 | 0.05 |
+| Max drawdown (positive = shallower) | -35.0% | -25.2% | -20.1% | -11.7% | -3.8% |
 
-Share of resamples with Sharpe gap > -0.20: 26%; > 0: 3%; shallower drawdown: 1%.
+Share of resamples with Sharpe gap > -0.20: 45%; > 0: 9%; shallower drawdown: 1%.
 
 Stationary block bootstrap vs PRIMARY: 2000 resamples, mean block 63 days, seed 20261204.
 
 | Gap (strategy minus comparison) | p5 | p25 | p50 | p75 | p95 |
 |---|---|---|---|---|---|
-| Excess Sharpe | -0.48 | -0.32 | -0.20 | -0.09 | 0.09 |
-| Max drawdown (positive = shallower) | -15.7% | -6.3% | 1.3% | 9.7% | 22.4% |
+| Excess Sharpe | -0.41 | -0.24 | -0.12 | -0.00 | 0.18 |
+| Max drawdown (positive = shallower) | -12.8% | -4.6% | 2.7% | 10.8% | 23.7% |
 
-Share of resamples with Sharpe gap > -0.20: 50%; > 0: 12%; shallower drawdown: 54%.
+Share of resamples with Sharpe gap > -0.20: 68%; > 0: 24%; shallower drawdown: 59%.
 
 Formation windows: 108; mean pairs passing p<0.05: 3.35 vs 2.25 expected by chance from 45 tests; share of windows above chance: 49%.
 Most frequent pairs: XLP/XLU (17), XLE/XLI (16), SPY/XLK (13), XLV/XLY (12), XLE/XLK (12), XLI/XLK (12), XLK/XLY (12), XLI/XLP (11)
@@ -200,6 +200,35 @@ Out-of-sample test of the covariance estimate itself (all 10 ETFs, long-only min
 |---|---|---|---|---|---|---|
 | 60d | 321 | 0.096 | 12.15% | 12.18% | 15.26% | 49% |
 | 252d | 322 | 0.032 | 12.13% | 12.12% | 15.28% | 52% |
+
+## External comparison: CODMS (ported; not a candidate)
+
+Another implementation's rule, run through this engine (next-open fills, 2 bp per side, weights drift between trades) and judged against its own matched blend. It cannot replace PRIMARY. See `docs/CROSS_IMPLEMENTATION.md`.
+
+| Series | CAGR | Volatility | Excess Sharpe | Max drawdown | Avg equity weight | One-way turnover / yr |
+|---|---|---|---|---|---|---|
+| CODMS | 5.7% | 14.8% | 0.32 | -36.2% | 82% | 792% |
+| Its matched blend | 7.2% | 15.7% | 0.40 | -47.6% | 82% | 5% |
+
+Against its matched blend: shallower max drawdown: **yes** (gap 11.4%); Sharpe gap -0.08 (within -0.20: **yes**); pre-registered target met: **yes**
+
+Stationary block bootstrap vs matched blend: 2000 resamples, mean block 63 days, seed 20261204.
+
+| Gap (strategy minus comparison) | p5 | p25 | p50 | p75 | p95 |
+|---|---|---|---|---|---|
+| Excess Sharpe | -0.33 | -0.19 | -0.09 | 0.01 | 0.17 |
+| Max drawdown (positive = shallower) | -16.0% | -5.9% | 1.0% | 8.6% | 19.1% |
+
+Share of resamples with Sharpe gap > -0.20: 78%; > 0: 27%; shallower drawdown: 54%.
+
+Accounting conventions on the same decisions:
+
+| Accounting | CAGR | Excess Sharpe | Max drawdown |
+|---|---|---|---|
+| This engine: weights drift, trade on target change | 5.68% | 0.320 | -36.2% |
+| This engine: reset to target every open, charged | 5.81% | 0.329 | -35.5% |
+| CODMS's own: free daily reset, cash leg charged | 5.75% | 0.325 | -35.9% |
+| CODMS's own, cash leg not charged | 5.83% | 0.330 | -35.5% |
 
 ## Validation
 

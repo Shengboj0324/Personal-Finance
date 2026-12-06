@@ -45,6 +45,9 @@ def log_run_trials(result: dict) -> None:
                    {"meets_target": p.get("robustness", {}).get("neighbourhood", {}).get(r.name)}, h, kind="exploratory")
     for k, c in result.get("candidates", {}).items():
         reg.record("etf_rules", k, {"candidate": k}, c["verdict"], h, kind="confirmatory")
+    for k, c in result.get("external", {}).items():
+        reg.record("etf_rules", f"{k}_external", c["rule"], c["verdict"], h, kind="exploratory",
+                   note="another implementation's rule, ported for comparison; not pre-registered here")
 
 
 def main(argv=None) -> int:

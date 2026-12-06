@@ -634,46 +634,46 @@
   "C2_pairs": {
    "bootstrap_vs_blend": {
     "drawdown_gap": {
-     "p25": -0.13683721562656737,
-     "p5": -0.2232779764689226,
-     "p50": -0.07731860423059672,
-     "p75": -0.037288201493554995,
-     "p95": 0.009032451102890457
+     "p25": -0.10601909163782933,
+     "p5": -0.18752537559739693,
+     "p50": -0.05372830645568427,
+     "p75": -0.014563124311865572,
+     "p95": 0.0357409741938049
     },
     "mean_block": 63,
-    "prob_shallower_drawdown": 0.07,
-    "prob_sharpe_gap_above_0": 0.43,
-    "prob_sharpe_gap_above_minus_0.20": 0.675,
+    "prob_shallower_drawdown": 0.17,
+    "prob_sharpe_gap_above_0": 0.595,
+    "prob_sharpe_gap_above_minus_0.20": 0.785,
     "samples": 200,
     "seed": 20261204,
     "sharpe_gap": {
-     "p25": -0.2858128461731973,
-     "p5": -0.6762166947768817,
-     "p50": -0.044085297484080396,
-     "p75": 0.18816131560833338,
-     "p95": 0.618434589394981
+     "p25": -0.13053871748656845,
+     "p5": -0.5389546888747404,
+     "p50": 0.09826086865512884,
+     "p75": 0.32197479991623773,
+     "p95": 0.6875166994698052
     }
    },
    "bootstrap_vs_primary": {
     "drawdown_gap": {
-     "p25": -0.025045238738197223,
-     "p5": -0.1314276889576752,
-     "p50": 0.05801896214887542,
-     "p75": 0.11304365117362258,
-     "p95": 0.22310303643482182
+     "p25": 0.003570092657160906,
+     "p5": -0.0878616219700413,
+     "p50": 0.08122779183230733,
+     "p75": 0.13227441024232686,
+     "p95": 0.2297507467041994
     },
     "mean_block": 63,
-    "prob_shallower_drawdown": 0.67,
-    "prob_sharpe_gap_above_0": 0.055,
-    "prob_sharpe_gap_above_minus_0.20": 0.135,
+    "prob_shallower_drawdown": 0.77,
+    "prob_sharpe_gap_above_0": 0.12,
+    "prob_sharpe_gap_above_minus_0.20": 0.245,
     "samples": 200,
     "seed": 20261204,
     "sharpe_gap": {
-     "p25": -0.9666140108915979,
-     "p5": -1.3663324251622702,
-     "p50": -0.6784563925106475,
-     "p75": -0.36063815663023824,
-     "p95": 0.009205378239993438
+     "p25": -0.8076558707511421,
+     "p5": -1.2386944310002728,
+     "p50": -0.5425466889478625,
+     "p75": -0.21491049754068153,
+     "p95": 0.15445422272129236
     }
    },
    "formation": {
@@ -693,21 +693,21 @@
     "windows": 28
    },
    "matched_blend": {
-    "avg_equity_weight": 0.2117875578527461,
-    "cagr": 0.011444685756752726,
-    "cost_drag_per_year": 2.6983307755819993e-05,
+    "avg_equity_weight": 0.2150025214915721,
+    "cagr": 0.011292774000877026,
+    "cost_drag_per_year": 2.7307718626483134e-05,
     "drawdown_episode": {
      "peak": "2001-04-25",
-     "recovered": "2004-11-24",
+     "recovered": "2004-11-25",
      "trough": "2003-03-31"
     },
     "end": "2007-08-31",
-    "excess_sharpe": -0.1690391515625497,
-    "max_drawdown": -0.12330819901187218,
+    "excess_sharpe": -0.1691213882618725,
+    "max_drawdown": -0.12563150673589007,
     "start": "2000-12-21",
     "trades_per_year": 11.684029765311964,
-    "turnover_one_way_per_year": 0.06745826938954998,
-    "volatility": 0.045007867431551114,
+    "turnover_one_way_per_year": 0.06826929656620782,
+    "volatility": 0.045691132027481034,
     "years": 6.93
    },
    "primary_same_dates": {
@@ -729,28 +729,28 @@
     "years": 6.93
    },
    "strategy": {
-    "avg_equity_weight": 0.21207843844949184,
-    "cagr": 0.0019018061627957827,
-    "cost_drag_per_year": 0.0006548695732650118,
+    "avg_equity_weight": 0.21529785193292983,
+    "cagr": 0.011305675491585676,
+    "cost_drag_per_year": 0.0005969644570299117,
     "drawdown_episode": {
-     "peak": "2001-04-10",
-     "recovered": null,
+     "peak": "2001-05-03",
+     "recovered": "2006-12-20",
      "trough": "2003-04-10"
     },
     "end": "2007-08-31",
-    "excess_sharpe": -0.2524958040360626,
-    "max_drawdown": -0.30749621625629087,
+    "excess_sharpe": -0.1074193898244493,
+    "max_drawdown": -0.27552300827423326,
     "start": "2000-12-21",
-    "trades_per_year": 9.953062392673154,
-    "turnover_one_way_per_year": 1.6371739331625297,
-    "volatility": 0.06365890887630718,
+    "trades_per_year": 9.231825987406983,
+    "turnover_one_way_per_year": 1.4924111425747792,
+    "volatility": 0.06303638216142342,
     "years": 6.93
    },
    "verdict": {
-    "max_drawdown_gap": -0.1841880172444187,
+    "max_drawdown_gap": -0.14989150153834319,
     "meets_preregistered_target": false,
     "shallower_max_drawdown": false,
-    "sharpe_gap": -0.08345665247351289,
+    "sharpe_gap": 0.0617019984374232,
     "sharpe_within_0.20": true
    }
   },
@@ -879,6 +879,127 @@
     "meets_preregistered_target": true,
     "shallower_max_drawdown": true,
     "sharpe_gap": 0.5983588285497362,
+    "sharpe_within_0.20": true
+   }
+  }
+ },
+ "external": {
+  "CODMS": {
+   "accounting": {
+    "codms_reset_free_cash_leg_charged": {
+     "cagr": 0.05990870986658381,
+     "excess_sharpe": 0.3953836105815645,
+     "max_drawdown": -0.1638377705820252,
+     "volatility": 0.11260027636243058
+    },
+    "codms_reset_free_cash_leg_not_charged": {
+     "cagr": 0.060913594728539744,
+     "excess_sharpe": 0.40379828311466326,
+     "max_drawdown": -0.16348519819142104,
+     "volatility": 0.11260145940635109
+    },
+    "engine_daily_reset_charged": {
+     "cagr": 0.06080950022440623,
+     "excess_sharpe": 0.40289617472077094,
+     "max_drawdown": -0.16354280669186771,
+     "volatility": 0.1126133110609209
+    },
+    "engine_drift_trade_on_change": {
+     "cagr": 0.06471754926063378,
+     "excess_sharpe": 0.43216160992479596,
+     "max_drawdown": -0.16162313022600183,
+     "volatility": 0.11381107988385512
+    }
+   },
+   "bootstrap_vs_blend": {
+    "drawdown_gap": {
+     "p25": 0.037665908911734075,
+     "p5": -0.039513782714256575,
+     "p50": 0.11670737698801531,
+     "p75": 0.1735117215232101,
+     "p95": 0.2631258526409856
+    },
+    "mean_block": 63,
+    "prob_shallower_drawdown": 0.87,
+    "prob_sharpe_gap_above_0": 0.96,
+    "prob_sharpe_gap_above_minus_0.20": 0.985,
+    "samples": 200,
+    "seed": 20261204,
+    "sharpe_gap": {
+     "p25": 0.33864225226035194,
+     "p5": 0.025162648165899134,
+     "p50": 0.617749965272007,
+     "p75": 0.9235633862120408,
+     "p95": 1.234182049337314
+    }
+   },
+   "matched_blend": {
+    "avg_equity_weight": 0.5076102313382187,
+    "cagr": -0.004885516636849663,
+    "cost_drag_per_year": 4.608158787360216e-05,
+    "drawdown_episode": {
+     "peak": "2001-01-18",
+     "recovered": null,
+     "trough": "2003-03-31"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": -0.17688036224128934,
+    "max_drawdown": -0.31895168822521214,
+    "start": "2000-12-21",
+    "trades_per_year": 11.684029765311964,
+    "turnover_one_way_per_year": 0.1152039696840054,
+    "volatility": 0.10789163669961396,
+    "years": 6.93
+   },
+   "rule": {
+    "max_name_weight": 0.5,
+    "min_hold": 10,
+    "mom_buffer": 0.02,
+    "mom_lookback": 252,
+    "mom_skip": 21,
+    "periods_per_year": 252,
+    "sma_window": 200,
+    "top_k": 2,
+    "universe": [
+     "SPY",
+     "XLB",
+     "XLE",
+     "XLF",
+     "XLI",
+     "XLK",
+     "XLP",
+     "XLU",
+     "XLV",
+     "XLY"
+    ],
+    "vol_band": 0.1,
+    "vol_lookback": 63,
+    "vol_target": 0.16,
+    "vol_ticker": "SPY"
+   },
+   "strategy": {
+    "avg_equity_weight": 0.5082152004879885,
+    "cagr": 0.06471754926063378,
+    "cost_drag_per_year": 0.002343026491790048,
+    "drawdown_episode": {
+     "peak": "2003-11-18",
+     "recovered": "2005-01-11",
+     "trough": "2004-07-22"
+    },
+    "end": "2007-08-31",
+    "excess_sharpe": 0.43216160992479596,
+    "max_drawdown": -0.16162313022600183,
+    "start": "2000-12-21",
+    "trades_per_year": 19.906124785346307,
+    "turnover_one_way_per_year": 5.85756622947512,
+    "volatility": 0.11381107988385512,
+    "years": 6.93
+   },
+   "verdict": {
+    "max_drawdown_gap": 0.1573285579992103,
+    "meets_preregistered_target": true,
+    "shallower_max_drawdown": true,
+    "sharpe_gap": 0.6090419721660854,
     "sharpe_within_0.20": true
    }
   }

@@ -39,7 +39,7 @@ Every dossier requirement is mapped to its code and tests, or to a stated reason
 | `registry` | Trial registry, provenance, pre-registration template |
 | `costs`, `tax` | Spreads, square-root impact, dated SEC §31 and FINRA TAF schedules, settlement cycles; FIFO tax lots with wash sales |
 | `paper`, `watcher`, `replay` | Paper book, daily watcher (idempotent catch-up, heartbeat, alerts, backups, launchd), historical replay |
-| `candidates/` | C1 HAR/GARCH volatility, C2 long-only cointegrated pairs, C3 Ledoit-Wolf shrinkage |
+| `candidates/` | C1 HAR/GARCH volatility, C2 long-only cointegrated pairs, C3 Ledoit-Wolf shrinkage; `codms.py` ports another agent's rule as an external comparison (see `docs/CROSS_IMPLEMENTATION.md`) |
 | `hypotheses`, `french` | Calibration and H1–H5, H8 baseline, H11 on Ken French data and ETFs |
 | `edgar`, `economics` | Point-in-time XBRL fundamentals; Section 9 arithmetic |
 

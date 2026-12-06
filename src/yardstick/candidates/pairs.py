@@ -13,6 +13,20 @@ leg: z < -entry buys A, z > +entry buys B, and the position closes when z
 crosses ``PAIRS_EXIT_Z`` or the window ends. Each open position is worth
 ``1 / PAIRS_MAX_POSITIONS`` of equity (capped at 50% per name); the rest is cash.
 
+Order of operations at each decision close (fixed 2026-12-05 after the
+cross-implementation review, ``docs/CROSS_IMPLEMENTATION.md``):
+
+1. Open positions whose z has crossed the exit band are closed.
+2. The remaining open positions are kept. A new signal never displaces one.
+3. New entries are taken in p-value order while fewer than
+   ``PAIRS_MAX_POSITIONS`` are open, and only if the bought ETF stays within
+   the 50% name cap. An entry that would breach the cap is skipped and does
+   not use a slot.
+
+A window holds its positions through its last decision close. They are
+replaced at the next formation close, when the new window's pairs decide
+afresh; a name that is bought again is not sold and repurchased.
+
 This is not market-neutral statistical arbitrage: without the short leg the
 book carries the bought ETF's market exposure. The module also records how many
 pairs pass the test against the number expected by chance (45 x p).
@@ -67,33 +81,34 @@ def pairs_targets(close: pd.DataFrame, formation_days: int = config.PAIRS_FORMAT
         log.append({"formation_end": str(idx[f_end].date()), "tested": n_tests,
                     "significant": len(selected), "expected_by_chance": n_tests * pvalue,
                     "pairs": [f"{d['a']}/{d['b']}" for d in selected]})
-        state = {i: 0 for i in range(len(selected))}  # +1 long A, -1 long B, 0 flat
-        for t in range(f_end, min(f_end + trading_days, len(idx))):
-            row = pd.Series(0.0, index=close.columns)
-            n_open = 0
-            for k, d in enumerate(selected):
-                z = (logp[d["a"]].iloc[t] - d["alpha"] - d["beta"] * logp[d["b"]].iloc[t] - d["mu"]) / d["sd"]
-                s = state[k]
-                if s == 1 and z >= exit_z:
-                    s = 0
-                elif s == -1 and z <= -exit_z:
-                    s = 0
-                if s == 0 and n_open < max_positions:
-                    if z < -entry:
-                        s = 1
-                    elif z > entry:
-                        s = -1
-                last_day = t == min(f_end + trading_days, len(idx)) - 1
-                if last_day:
-                    s = 0
-                state[k] = s
-                if s != 0:
-                    if n_open >= max_positions:
-                        state[k] = 0
-                        continue
-                    leg = d["a"] if s == 1 else d["b"]
-                    row[leg] = min(row[leg] + slot, config.MAX_WEIGHT)
-                    n_open += 1
-            out.iloc[t] = row.to_numpy()
+        out.iloc[f_end: f_end + trading_days] = _trade_window(
+            logp.iloc[f_end: f_end + trading_days], selected, entry, exit_z, max_positions, slot)
     out.attrs["formation_log"] = log
     return out
+
+
+def _trade_window(logp: pd.DataFrame, selected: list[dict], entry: float, exit_z: float,
+                  max_positions: int, slot: float) -> np.ndarray:
+    """Targets for one trading window. ``selected`` is in priority (p-value) order."""
+    cols = list(logp.columns)
+    col = {c: j for j, c in enumerate(cols)}
+    held: dict[int, str] = {}  # pair index -> ETF bought
+    rows = np.zeros((len(logp), len(cols)))
+    for r in range(len(logp)):
+        lp = logp.iloc[r]
+        z = [(lp[d["a"]] - d["alpha"] - d["beta"] * lp[d["b"]] - d["mu"]) / d["sd"] for d in selected]
+        for k, leg in list(held.items()):
+            if (leg == selected[k]["a"] and z[k] >= exit_z) or (leg == selected[k]["b"] and z[k] <= -exit_z):
+                del held[k]
+        row = rows[r]
+        for leg in held.values():
+            row[col[leg]] += slot
+        for k, d in enumerate(selected):
+            if k in held or len(held) >= max_positions:
+                continue
+            leg = d["a"] if z[k] < -entry else d["b"] if z[k] > entry else None
+            if leg is None or row[col[leg]] + slot > config.MAX_WEIGHT + 1e-12:
+                continue
+            held[k] = leg
+            row[col[leg]] += slot
+    return rows

@@ -55,8 +55,10 @@ def run_backtest(md: MarketData, decisions: pd.DataFrame, name: str,
       * ``"on_change"`` – trade only when the decided target changes.
       * ``"monthly"`` – also trade back to target on the first trading day of
         each month (used for constant-mix blends so they do not drift).
+      * ``"daily"`` – trade back to target at every open and pay for it (used
+        only to measure what a reset-to-target accounting leaves out).
     """
-    if rebalance not in ("on_change", "monthly"):
+    if rebalance not in ("on_change", "monthly", "daily"):
         raise ValueError(rebalance)
     check_targets(decisions, max_weight=max_weight)
     tickers = list(decisions.columns)
@@ -111,7 +113,7 @@ def run_backtest(md: MarketData, decisions: pd.DataFrame, name: str,
             target = np.nan_to_num(target, nan=0.0)
             changed = last_target is None or not np.allclose(target, last_target, atol=1e-12)
             month_start = j == 0 or months[i] != months[pos[days[j - 1]]]
-            if changed or (rebalance == "monthly" and month_start):
+            if changed or (rebalance == "monthly" and month_start) or rebalance == "daily":
                 dw = np.abs(target - w).sum()
                 cost = cost_per_side * dw
                 traded[j] = dw
