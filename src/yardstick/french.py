@@ -110,6 +110,9 @@ MODELS = {
     "CAPM": ["Mkt-RF"],
     "FF3+Mom": ["Mkt-RF", "SMB", "HML", "Mom"],
     "FF5+Mom": ["Mkt-RF", "SMB", "HML", "RMW", "CMA", "Mom"],
+    # Hou-Xue-Zhang q-factor models; factors from ``qfactors.load`` (columns MKT, ME, IA, ROE, EG, RF).
+    "q": ["MKT", "ME", "IA", "ROE"],
+    "q5": ["MKT", "ME", "IA", "ROE", "EG"],
 }
 
 
@@ -125,4 +128,4 @@ def attribution(returns: pd.Series, fac: pd.DataFrame, model: str = "FF5+Mom", p
     return {"model": model, "n": int(len(df)), "alpha_annual": float(fit.params["const"] * periods_per_year),
             "alpha_t": float(fit.tvalues["const"]),
             "betas": {c: float(fit.params[c]) for c in cols}, "t": {c: float(fit.tvalues[c]) for c in cols},
-            "r2": float(fit.rsquared)}
+            "r2": float(fit.rsquared), "lags": int(lags)}
