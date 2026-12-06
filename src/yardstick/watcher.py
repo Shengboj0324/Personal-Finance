@@ -188,7 +188,9 @@ def launchd_plist(python: str, repo: Path, root: str = "paper/live", hour: int =
     """A LaunchAgent that runs the watcher on weekdays after the close (local time).
 
     launchd runs a missed calendar job when the Mac wakes; the watcher's
-    back-fill makes exact timing irrelevant. Install by copying the file to
+    back-fill makes exact timing irrelevant. ``repo`` must not be in an
+    iCloud-synced folder: background jobs cannot download evicted files
+    (reads fail with EDEADLK), so run it from a git worktree elsewhere. Install by copying the file to
     ~/Library/LaunchAgents and ``launchctl bootstrap gui/$UID <file>``.
     """
     days = "".join(f"""
@@ -203,7 +205,7 @@ def launchd_plist(python: str, repo: Path, root: str = "paper/live", hour: int =
   <array>
     <string>{python}</string><string>-m</string><string>yardstick</string>
     <string>paper</string><string>run</string><string>--root</string><string>{root}</string>
-    <string>--cache</string><string>data/live_cache</string><string>--refresh</string>
+    <string>--cache</string><string>data/live_cache</string><string>--refresh</string><string>--commit</string>
   </array>
   <key>WorkingDirectory</key><string>{repo}</string>
   <key>EnvironmentVariables</key><dict><key>PYTHONPATH</key><string>{repo}/src</string></dict>

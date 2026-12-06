@@ -20,6 +20,14 @@ from . import config
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def commit_records(root: Path, session: str | None) -> None:
+    """Commit the paper records locally so the forward record is versioned. Never pushes."""
+    import subprocess
+    subprocess.run(["git", "add", str(root)], check=False)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], check=False).returncode != 0:
+        subprocess.run(["git", "commit", "-q", "-m", f"paper: watcher run through {session}"], check=False)
+
+
 def log_run_trials(result: dict) -> None:
     """Record every configuration the yardstick run evaluated in the 'etf_rules' family."""
     from dataclasses import asdict
@@ -71,6 +79,8 @@ def main(argv=None) -> int:
     pr.add_argument("--refresh", action="store_true")
     pr.add_argument("--notify", action="store_true", help="macOS notification on alerts")
     pr.add_argument("--snapshots", default="data/snapshots", type=Path)
+    pr.add_argument("--commit", action="store_true",
+                    help="commit the updated paper records to the current local branch (never pushes)")
     prp = psub.add_parser("replay")
     prp.add_argument("--start", default="2025-01-02")
     prp.add_argument("--end", default=None)
@@ -130,6 +140,8 @@ def main(argv=None) -> int:
             s = watcher.run_daily(a.root, a.cache, refresh=a.refresh, notify_mac=a.notify,
                                   snapshot_root=a.snapshots)
             print((a.root / "STATUS.md").read_text())
+            if a.commit:
+                commit_records(a.root, s.get("latest_session"))
             return 1 if any(b["halted"] for b in s["books"].values()) else 0
         if a.pcmd == "status":
             print((a.root / "STATUS.md").read_text() if (a.root / "STATUS.md").exists() else "no runs yet")
