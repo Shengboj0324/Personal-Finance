@@ -1,0 +1,21 @@
+{
+  "model_id": "amazon/chronos-bolt-small",
+  "hf_revision": "772f3d25d38aec6d914c8949dab4462e2d46f5d8",
+  "weights_commit": "0e96a1377adca89eebae3bbde4f859dc3b9f4b46",
+  "weights_commit_date_utc": "2024-11-13T13:28:57Z",
+  "repo_created_utc": "2024-11-25T09:46:10Z",
+  "later_commits": "README-only (2024-11-27 to 2025-11-21); model.safetensors and config.json last changed in the initial commit",
+  "license": "apache-2.0",
+  "download_date": "2026-12-05",
+  "local_dir": "~/.cache/yardstick-models/chronos-bolt-small",
+  "files": {
+    "model.safetensors": {"bytes": 190888824, "sha256": "06a6a19bbe74bc10a9cd193bd4bf2bf638ae07f7e0d51653ae7ab8ea968a21dd", "matches_hub_lfs_sha256": true},
+    "config.json": {"bytes": 1121, "sha256": "9ca0ebbe049ccebacb0546361e8aa728f0cf104cd18d1838d78d296aa317bd21"},
+    "README.md": {"bytes": 8662, "sha256": "e7a41f030a7250d67a01200512dd9fb8619d3c708f9e68ef18bc620521979219"},
+    ".gitattributes": {"bytes": 1519, "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"}
+  },
+  "architecture": "T5 encoder-decoder, d_model 512, 6 encoder + 6 decoder layers (about 48M parameters); input patches of 16; maximum context 2048; direct quantile output at levels 0.1, 0.2, ..., 0.9",
+  "training_data_per_model_card": "Trained on nearly 100 billion time-series observations. The corpus is described in Ansari et al. 2024 (arXiv 2403.07815): public datasets plus synthetic TSMixup and KernelSynth series. The model card gives no training-data cutoff date.",
+  "training_cutoff_used": "2024-11-13. This is an upper bound: the weights were committed to the Hub that day and have not changed since, so no training observation can be later.",
+  "software": {"chronos-forecasting": "3.0.0", "torch": "2.15.0", "transformers": "5.26.0", "python": "3.11.14", "device": "cpu (Apple arm64)"}
+}
