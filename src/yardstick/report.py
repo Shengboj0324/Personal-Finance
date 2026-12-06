@@ -181,6 +181,23 @@ def render_markdown(r: dict) -> str:
                     L.append(f"| {row['window']}d | {row['rebalances']} | {row['mean_intensity']:.3f} | {_p(row['realised_vol_sample'], 2)} | "
                              f"{_p(row['realised_vol_ledoit_wolf'], 2)} | {_p(row['realised_vol_equal_weight'], 2)} | {_p(row['share_months_lw_lower'], 0)} |")
                 L.append("")
+    for key, c in r.get("external", {}).items():
+        acc = c["accounting"]
+        L += [f"## External comparison: {key} (ported; not a candidate)", "",
+              "Another implementation's rule, run through this engine (next-open fills, 2 bp per side, weights drift "
+              "between trades) and judged against its own matched blend. It cannot replace PRIMARY. "
+              "See `docs/CROSS_IMPLEMENTATION.md`.", "", HEADER,
+              _stats_row(key, c["strategy"]), _stats_row("Its matched blend", c["matched_blend"]), "",
+              "Against its matched blend: " + _verdict(c["verdict"]), "", *_boot(c["bootstrap_vs_blend"]), "",
+              "Accounting conventions on the same decisions:", "",
+              "| Accounting | CAGR | Excess Sharpe | Max drawdown |", "|---|---|---|---|"]
+        labels = {"engine_drift_trade_on_change": "This engine: weights drift, trade on target change",
+                  "engine_daily_reset_charged": "This engine: reset to target every open, charged",
+                  "codms_reset_free_cash_leg_charged": "CODMS's own: free daily reset, cash leg charged",
+                  "codms_reset_free_cash_leg_not_charged": "CODMS's own, cash leg not charged"}
+        for k2, s2 in acc.items():
+            L.append(f"| {labels.get(k2, k2)} | {_p(s2['cagr'], 2)} | {_f(s2['excess_sharpe'], 3)} | {_p(s2['max_drawdown'])} |")
+        L.append("")
     L += ["## Validation", "", "| Ticker | First | Last | NaN inside | Non-positive | |daily move| > 25% | High < Low |",
           "|---|---|---|---|---|---|---|"]
     for t, v in m["validation"].items():

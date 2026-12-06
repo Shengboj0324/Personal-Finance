@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from . import config
+from .candidates import codms as codms_mod
 from .candidates import pairs as pairs_mod
 from .candidates import realized_vol as rv_mod
 from .candidates import shrinkage as sh_mod
@@ -117,6 +118,11 @@ def run_all(md: MarketData, samples: int = config.BOOTSTRAP_SAMPLES,
         block["covariance_oos_test"] = sh_mod.covariance_oos_test(md.close, start=start).round(5).to_dict(orient="records")
         out["candidates"]["C3_shrinkage"] = block
         returns[res.name] = res.returns
+
+        _log("external comparison: CODMS (ported, not a candidate)")
+        ext = codms_mod.comparison(md, start, samples=samples)
+        returns["CODMS_ported"] = ext.pop("_returns")
+        out["external"] = {"CODMS": ext}
 
     out["_returns"] = pd.DataFrame(returns)
     return out
