@@ -94,7 +94,7 @@ Every technical requirement in `reports/Personal quant research feasibility.md` 
 | H5 risk-based allocation vs 1/N | Implemented (inverse-vol, ERC, sample and LW min-var; SPA, Romano-Wolf) | Falsified. No significant edge over a monthly-rebalanced 1/N |
 | H6 Lazy Prices | **Not implemented.** EDGAR point-in-time groundwork is built (`edgar.py`); needs 10-K text download (disk), a stock universe and survivorship-free returns | — |
 | H7 GBM ranking | **Not implemented.** Needs stock-level point-in-time characteristics (OSAP) and a survivorship-free universe | — |
-| H8 TSFM vs HAR | **Partial.** HAR, GARCH, EWMA and naive baselines with QLIKE are implemented. The TSFM itself is not run: a multi-GB model download against ~16 GB free disk, plus pretraining-leakage controls | — |
+| H8 TSFM vs HAR | Implemented (`candidates/tsfm.py`, `prereg/H8_tsfm.md`, `results/hypotheses/H8_tsfm.md`). Zero-shot Chronos-Bolt-small, with provenance and SHA-256 in `research_log/models/`. Test window starts after the cutoff (2025-01-02 to 2026-12-02). QLIKE with Diebold-Mariano (HAC, HLN) against HAR, GARCH and EWMA; MSE secondary; pre- vs post-cutoff leakage probe | Supported (MATCH, not BEAT). QLIKE ratio vs HAR 0.994, DM p = 0.40, non-inferior within 5% (p = 0.012). Fails if the median point forecast is used. No leakage signal |
 | H9 LLM sentiment after cutoff | **Not implemented.** Needs a post-cutoff news corpus and a model with a known cutoff | — |
 | H10 LLM extraction vs XBRL | **Partial.** The deterministic XBRL ground truth is implemented (`edgar.first_reported`). The LLM extraction audit needs an API budget and a hand-audited sample | — |
 | H11 weighting sensitivity | Implemented (VW vs EW, 2023+). Top-10 exclusion needs stock data | Material differences: the regime caveat stands |
@@ -110,7 +110,7 @@ Every technical requirement in `reports/Personal quant research feasibility.md` 
 | 3. Calibration against known answers | Done: UMD, HML and RMW rebuilt from the French portfolios (corr 1.0000, median diff < 1 bp); SPY vs French market |
 | 4. Allocation hypotheses H3, H5, H4 | Done (see verdicts) |
 | 5. Factor tilts H1, H2, H11 | Done on academic portfolio files; the stock-level version is gated on paid data |
-| 6. Risk tools H8 | Partial (see above) |
+| 6. Risk tools H8 | Done: TSFM matches HAR but does not beat it, so HAR stays the working forecaster (see above) |
 | 7. Text/AI H10, H6, H9 | Groundwork only |
 | 8. ML ranking H7 | Not started (data-gated) |
 | 9. Forward paper record H12 | Running: `paper/live/` (PRIMARY and C1, from the 2026-12-04 close); scheduled by the generated launchd plist |

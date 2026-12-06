@@ -17,6 +17,8 @@ dependencies = [
 [project.optional-dependencies]
 yahoo = ["yfinance>=0.2.50"]
 dev = ["pytest>=8", "scikit-learn>=1.4"]
+# H8 only (yardstick h8); the test suite mocks the model and does not need these
+tsfm = ["chronos-forecasting==3.0.0", "torch>=2.2"]
 
 [project.scripts]
 yardstick = "yardstick.cli:main"
