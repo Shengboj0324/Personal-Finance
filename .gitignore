@@ -11,3 +11,4 @@ data/snapshots/
 ops/*.log
 data/live_cache/
 ops/*.plist
+paper/live/*.log
